@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="采购数据分析作品集，使用独立模拟数据展示成本对账、技术核验与供应商决策。">
+  <meta name="robots" content="noindex,nofollow">
+  <title>采购成本与供应商决策工作台</title>
+  <link rel="stylesheet" href="css/dashboard.css">
+  <script defer src="js/csv.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/case-data.js"></script>
+  <script defer src="js/cost.js"></script>
+  <script defer src="js/cost-view.js"></script>
+  <script defer src="js/evidence-view.js"></script>
+  <script defer src="js/scenarios-view.js"></script>
+  <script defer src="js/supplier.js"></script>
+  <script defer src="js/supplier-view.js"></script>
+  <script defer src="js/rough.js"></script>
+  <script defer src="js/rough-view.js"></script>
+  <script defer src="js/navigation.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">跳到主要内容</a>
+  <aside class="sidebar" aria-label="工作台导航">
+    <a class="brand" href="#base"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>采购分析<strong>决策工作台</strong></span></a>
+    <nav id="view-nav">
+      <span class="nav-label">采购案例</span>
+      <a href="#base" data-nav="base" aria-current="page"><span class="nav-icon" aria-hidden="true">▦</span>成本总览</a>
+      <a href="#units" data-nav="units"><span class="nav-icon" aria-hidden="true">⊞</span>UPS 单位成本</a>
+      <a href="#technical" data-nav="technical"><span class="nav-icon" aria-hidden="true">◇</span>技术核验</a>
+      <a href="#lead" data-nav="lead"><span class="nav-icon" aria-hidden="true">⌁</span>铅价敏感性</a>
+      <a href="#sim" data-nav="sim"><span class="nav-icon" aria-hidden="true">◈</span>降本与价值工程</a>
+      <span class="nav-label">供应商模型</span>
+      <a href="#supplier" data-nav="supplier"><span class="nav-icon" aria-hidden="true">◎</span>准入与 AHP 评价<span class="nav-demo">DEMO</span></a>
+      <a href="#rough" data-nav="rough"><span class="nav-icon" aria-hidden="true">▤</span>粗糙集分类<span class="nav-demo">DEMO</span></a>
+      <span class="nav-label">项目资料</span>
+      <a href="#sources" data-nav="sources"><span class="nav-icon" aria-hidden="true">≡</span>来源与核验</a>
+    </nav>
+    <div class="sidebar-foot"><span class="status-dot"></span>本地工作区<span>数据仅在浏览器内处理</span></div>
+  </aside>
+  <div class="shell">
+    <div class="topbar"><span>数据中心 / 关键设备采购 <span class="crumb-sep">/</span> <strong id="breadcrumb">成本总览</strong></span><span class="environment"><span class="status-dot"></span><span id="edition-label">公开演示 · 模拟数据</span></span></div>
+    <main id="content" tabindex="-1">
+      <noscript><p class="notice error">请启用 JavaScript 以运行交互分析与 CSV 校验。</p></noscript>
+      <section id="base" class="view stack" aria-labelledby="overview-heading">
+        <header class="hero">
+          <div><div class="hero-context"><span class="status-dot"></span> 采购分析作品集 · UPS 设备样例</div>
+          <h1 id="overview-heading">采购成本与供应商决策工作台</h1>
+          <p>用独立模拟案例，从报价对账走到技术核验与供应商选择。</p></div>
+          <div class="hero-scope"><span>采购范围</span><strong>蓄电池及相关附件包件</strong><small>含安装及相关明细，UPS 主机在包件范围外</small></div>
+        </header>
+        <div class="kpi-grid" id="overview-metrics"></div>
+        <div class="overview-grid">
+          <article class="panel">
+            <div class="panel-head"><div><h2>成本构成</h2><p>按报价明细归集 · 含税基准</p></div><span class="chip">人民币</span></div>
+            <div id="cost-structure"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><div><h2>成本帕累托</h2><p>分项金额与累计占比</p></div></div>
+            <div id="pareto"></div>
+          </article>
+        </div>
+        <article class="panel">
+          <div class="panel-head"><div><h2>成本项目明细</h2><p id="overview-source-label">含税口径</p></div><button type="button" class="btn" id="cost-export">导出明细 CSV</button></div>
+          <div id="cost-details"></div>
+        </article>
+        <div id="lifecycle-app"></div>
+        <article class="panel" id="benchmark">
+          <div class="panel-head"><div><h2>成本差异瀑布</h2><p>同范围、同税口径、同币种的独立对比基准</p></div><span class="chip amber">等待可比资料</span></div>
+          <div id="benchmark-app"></div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><div><h2>采购风险与核验事项</h2><p>采购复核所需证据</p></div></div>
+          <div id="risk-list"></div>
+        </article>
+      </section>
+      <section id="units" class="view stack" aria-labelledby="units-heading" hidden>
+        <header class="view-head"><h1 id="units-heading">UPS 单位成本</h1><p>按配置观察电池数量、每套电池供应成本和每 kW 需求容量成本。</p></header>
+        <div id="units-app" class="stack"></div>
+      </section>
+      <section id="technical" class="view stack" aria-labelledby="technology-heading" hidden>
+        <header class="view-head"><h1 id="technology-heading">技术参数与证据核验</h1><p>按配置核对项目要求、供应商资料、计算结果和待验收事项。</p></header>
+        <div id="technical-app" class="stack"></div>
+      </section>
+      <section id="lead" class="view stack" aria-labelledby="lead-heading" hidden>
+        <header class="view-head"><h1 id="lead-heading">铅价敏感性分析</h1><p>按基准期价格变动测算双向采购金额影响。</p></header>
+        <div id="lead-app" class="stack"></div>
+      </section>
+      <section id="sim" class="view stack" aria-labelledby="simulation-heading" hidden>
+        <header class="view-head"><h1 id="simulation-heading">降本模拟与价值工程</h1><p>使用情景分析、Should Cost 与 VA/VE 模型评估采购假设。</p></header>
+        <div id="scenario-app" class="stack"></div>
+      </section>
+      <section id="supplier" class="view stack" aria-labelledby="supplier-heading" hidden>
+        <header class="view-head"><h1 id="supplier-heading">供应商准入与综合评价</h1><p>先核验硬性要求，再使用 AHP 权重与综合评分比较已准入对象。</p></header>
+        <div id="supplier-app"></div>
+      </section>
+      <section id="rough" class="view stack" aria-labelledby="rough-heading" hidden>
+        <header class="view-head"><h1 id="rough-heading">粗糙集供应商分类</h1><p>从离散决策表识别可确定类别、冲突对象、最小属性集和决策规则。</p></header>
+        <div id="rough-app"></div>
+      </section>
+      <section id="sources" class="view stack" aria-labelledby="sources-heading" hidden>
+        <header class="view-head"><h1 id="sources-heading">来源与核验</h1><p>报价追溯、统计口径与后续核验。</p></header>
+        <div id="sources-app" class="stack"></div>
+      </section>
+    </main>
+    <footer>采购成本与供应商决策工作台 <span>人民币 · 本地计算</span></footer>
+  </div>
+</body>
+</html>
+
+
