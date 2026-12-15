@@ -1,0 +1,1162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>产品制造成本核算工作台 · AIDC采购</title>
+<style>
+:root {
+  color-scheme: light;
+  --canvas: #eff3f6;
+  --surface: #fff;
+  --ink: #172b37;
+  --muted: #526675;
+  --line: #dae5eb;
+  --teal: #077b70;
+  --teal-dark: #086055;
+  --teal-pale: #e4f5ef;
+  --nav: #122830;
+  --amber: #8a5513;
+  --amber-pale: #fff4df;
+  --danger: #a32438;
+  --shadow: 0 3px 12px #192c3710;
+  --radius: 15px;
+  font: 15px/1.55 "DM Sans", "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  font-synthesis: none;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--canvas); color: var(--ink); }
+[hidden] { display: none !important; }
+button, input, select { font: inherit; }
+button, input[type=range], input[type=checkbox], select, summary, input[type=file] { cursor: pointer; }
+a { color: var(--teal-dark); }
+:focus-visible { outline: 3px solid #198db8; outline-offset: 3px; }
+h1, h2, h3, h4, p { margin: 0; }
+h1 { font-size: clamp(27px, 3.2vw, 43px); letter-spacing: -.045em; line-height: 1.16; }
+h2 { font-size: 19px; letter-spacing: -.02em; line-height: 1.3; }
+h3 { font-size: 16px; line-height: 1.35; }
+small, .muted { color: var(--muted); }
+.skip { position: fixed; top: 8px; left: 12px; z-index: 5; padding: 8px 14px; background: white; border-radius: 7px; transform: translateY(-150%); }
+.skip:focus { transform: translateY(0); }
+.sidebar { position: fixed; inset: 0 auto 0 0; width: 232px; display: flex; flex-direction: column; background: var(--nav); color: #d6e4e7; padding: 24px 15px 18px; overflow: auto; }
+.brand { display: flex; gap: 12px; padding: 0 8px 22px; align-items: center; color: #fff; text-decoration: none; font-size: 13px; white-space: nowrap; line-height: 1.2; }
+.brand strong { display: block; margin-top: 5px; color: #e5faf6; font-size: 16px; letter-spacing: .03em; }
+.brand-mark { width: 37px; height: 37px; border-radius: 10px; background: #257d70; display: flex; align-items: end; justify-content: center; gap: 3px; padding: 9px; }
+.brand-mark i { width: 4px; height: 8px; border-radius: 1px; background: #d2fff2; }
+.brand-mark i:nth-child(2) { height: 13px; }
+.brand-mark i:nth-child(3) { height: 19px; }
+#view-nav { display: grid; gap: 5px; }
+.nav-label { color: #adc1c5; font-size: 11px; letter-spacing: .11em; margin: 16px 11px 2px; }
+#view-nav a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 1px solid transparent; border-radius: 8px; text-decoration: none; font-size: 13px; color: #d7e6e9; white-space: nowrap; }
+#view-nav a:hover { background: #253e46; }
+#view-nav a[aria-current] { color: #e1fff5; background: #20534d; border-color: #36796d; box-shadow: inset 3px 0 #69dec0; }
+.nav-icon { width: 18px; text-align: center; color: #a8e2d5; font-size: 17px; line-height: 1; }
+.nav-demo { color: #fee4a4; background: #54482e; border-radius: 4px; padding: 1px 4px; margin-left: auto; font-size: 8px; font-weight: 750; letter-spacing: .05em; }
+.sidebar-foot { padding: 14px 8px 1px; border-top: 1px solid #37505a; margin-top: auto; font-size: 12px; }
+.sidebar-foot span:last-child { display: block; margin: 5px 0 0 17px; color: #a9c0c4; font-size: 11px; }
+.status-dot { display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: #61d3b5; vertical-align: .1em; }
+.shell { margin-left: 232px; min-width: 0; }
+.topbar { min-height: 55px; padding: 12px clamp(14px, 3vw, 35px); display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--surface); border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+.topbar strong { color: var(--ink); }
+.crumb-sep { color: #8a9eaa; padding: 0 6px; }
+.environment { border: 1px solid var(--line); border-radius: 20px; padding: 3px 10px; color: #305354; background: #f8fbfa; white-space: nowrap; }
+.environment .status-dot { background: #249d7e; }
+main { max-width: 1590px; margin: auto; padding: 25px clamp(14px, 3vw, 35px) 30px; }
+main:focus { outline: none; }
+footer { max-width: 1590px; margin: auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 12px clamp(14px, 3vw, 35px) 25px; color: var(--muted); font-size: 12px; }
+.stack { display: grid; gap: 16px; min-width: 0; }
+.hero { display: flex; justify-content: space-between; gap: 22px; align-items: end; min-height: 168px; border-radius: var(--radius); padding: 23px clamp(19px, 3vw, 32px); color: #fff; background-color: #105048; background-image: radial-gradient(ellipse at 92% 22%, #3f9e84 0, transparent 60%), linear-gradient(120deg, #0b383d, #105b50); box-shadow: var(--shadow); }
+.hero-context { color: #bbf2e3; font-size: 12px; margin-bottom: 10px; }
+.hero p { color: #d9f3ee; margin-top: 9px; font-size: 14px; }
+.hero-scope { display: grid; gap: 4px; max-width: 280px; border: 1px solid #6ea99c; background: #163e3c70; padding: 13px 15px; border-radius: 10px; }
+.hero-scope span, .hero-scope small { color: #d0ece8; font-size: 11px; }
+.hero-scope strong { font-size: 13px; }
+.view-head { padding: 8px 2px 3px; }
+.view-head p { margin-top: 7px; color: var(--muted); }
+.kpi-grid, .grid-2, .grid-3, .overview-grid { display: grid; gap: 14px; min-width: 0; }
+.kpi-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr)); }
+.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.overview-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
+.panel, .metric { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.panel { padding: clamp(14px, 2vw, 20px); }
+.panel + .panel { margin-top: 0; }
+.panel-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 9px 13px; margin-bottom: 14px; }
+.panel-head p { margin-top: 4px; color: var(--muted); font-size: 12px; }
+.metric { padding: 13px 15px; overflow-wrap: anywhere; }
+.metric-label, .metric span:first-child { color: var(--muted); font-size: 12px; font-weight: 650; }
+.metric strong { display: block; margin: 3px 0 2px; color: #113e3b; font-size: clamp(19px, 2vw, 28px); line-height: 1.22; font-variant-numeric: tabular-nums; letter-spacing: -.035em; }
+.metric small { display: block; font-size: 11px; }
+.field { min-width: 0; display: grid; gap: 5px; color: var(--ink); font-size: 13px; font-weight: 600; }
+.field small { font-weight: 400; }
+.controls, .actions, .legend { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.controls { align-items: end; }
+label > output { color: var(--teal-dark); font-weight: 750; padding-left: 5px; }
+input:not([type=checkbox]):not([type=range]), select { min-width: 0; max-width: 100%; padding: 6px 9px; border: 1px solid #b7cbd4; background: #fff; border-radius: 6px; color: var(--ink); }
+input[type=number] { width: 100%; }
+input[type=range] { display: block; width: 100%; accent-color: var(--teal); margin: 6px 0; }
+input[type=checkbox] { accent-color: var(--teal); vertical-align: -.1em; }
+input:invalid:not(:placeholder-shown) { border-color: #bc5762; }
+.btn { display: inline-flex; align-items: center; justify-content: center; padding: 6px 11px; min-height: 34px; background: white; color: var(--teal-dark); border: 1px solid #b8cec9; border-radius: 7px; font-size: 12px; font-weight: 700; text-decoration: none; white-space: normal; }
+.btn:hover { background: #edf8f4; border-color: #72b4a6; }
+.btn-primary { background: var(--teal-dark); color: white; border-color: var(--teal-dark); }
+.btn-primary:hover { background: #0b786c; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+.chip { display: inline-flex; align-items: center; border-radius: 20px; background: var(--teal-pale); color: var(--teal-dark); padding: 3px 8px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.chip.amber, .chip.demo { background: var(--amber-pale); color: var(--amber); }
+.notice { border: 1px solid #cddfeb; border-left: 3px solid #527f9c; padding: 10px 13px; color: #315165; background: #f0f7fb; border-radius: 7px; font-size: 13px; overflow-wrap: anywhere; }
+.notice.amber, .notice.warn { border-color: #ebd1a7; border-left-color: #b7823e; background: #fffbf2; color: #775126; }
+.notice.error { border-color: #e6b5bc; border-left-color: #b74252; background: #fff3f5; color: var(--danger); }
+.notice ul { margin: 5px 0 0; padding-left: 20px; }
+.scroll { max-width: 100%; overflow: auto; min-width: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; white-space: normal; }
+caption { text-align: left; color: var(--muted); margin-bottom: 6px; font-size: 12px; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #e1e9ee; }
+th { color: #365364; background: #f1f6f8; font-weight: 750; }
+td.number, th.number { text-align: right; white-space: nowrap; }
+tbody tr:hover { background: #f6fbfa; }
+tfoot { font-weight: 750; background: #f0f7f5; }
+details { border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; min-width: 0; }
+details[open] > summary { margin-bottom: 10px; }
+summary { color: var(--teal-dark); font-size: 13px; font-weight: 650; }
+code { overflow-wrap: anywhere; color: #13544d; background: #e8f4f0; border-radius: 3px; padding: 0 3px; }
+.formula { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.ring-layout { display: grid; grid-template-columns: minmax(130px, 1fr) minmax(160px, 1.15fr); align-items: center; gap: 12px; }
+.donut { aspect-ratio: 1; width: min(100%, 184px); border-radius: 50%; display: grid; place-items: center; margin: 12px auto; }
+.donut-hole { width: 71%; height: 71%; display: grid; place-content: center; text-align: center; border-radius: 50%; background: #fff; }
+.donut-hole strong { color: #114741; font-size: clamp(17px, 2.4vw, 29px); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.donut-hole small { font-size: 10px; margin-top: 4px; }
+.legend-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.legend-list li { display: grid; grid-template-columns: 9px minmax(0,1fr) auto; align-items: center; gap: 6px; font-size: 11px; }
+.legend-list strong { font-variant-numeric: tabular-nums; }
+.swatch { width: 8px; height: 8px; display: inline-block; border-radius: 2px; background: var(--swatch, var(--teal)); }
+.legend { color: var(--muted); font-size: 11px; }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.chart { display: block; width: 100%; height: auto; color: var(--ink); }
+.chart text { font-family: "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif; fill: #4b6170; font-size: 12px; }
+.chart .chart-value { fill: #1b3f42; font-weight: 700; }
+.chart .grid-line { stroke: #e2ebef; stroke-width: 1; }
+.chart .axis { stroke: #9db2bf; stroke-width: 1; }
+.chart-scroll { overflow: auto; min-width: 0; }
+.chart-scroll .chart { min-width: 380px; margin: auto; }
+.chart-scroll .chart.large { max-width: 950px; }
+.rule-list, .risk-list { display: grid; gap: 8px; }
+.risk-item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; padding: 9px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.risk-item:last-child { border-bottom: 0; }
+.risk-item strong { font-size: 13px; }
+.risk-item p { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.qfd-table { min-width: 820px; }
+.qfd-table input { width: 62px; }
+.group-space { margin-top: 14px; }
+.bar-track { background: #eff4f5; height: 7px; border-radius: 10px; overflow: hidden; min-width: 48px; }
+.bar-fill { background: #1d9a87; height: 100%; }
+@media (max-width: 1160px) {
+  .ring-layout { grid-template-columns: 1fr; gap: 0; }
+  .legend-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .legend-list li { gap: 3px; }
+  .donut { width: min(100%, 151px); }
+}
+@media (max-width: 850px) {
+  .sidebar { position: relative; width: 100%; padding: 11px 14px; overflow: visible; }
+  .brand { padding: 0 2px 8px; }
+  .brand strong { display: inline; padding-left: 6px; }
+  .brand-mark { width: 31px; height: 31px; padding: 6px; }
+  #view-nav { display: flex; gap: 4px; overflow: auto; padding: 3px 0 6px; }
+  #view-nav a { padding: 6px 8px; }
+  .nav-label, .sidebar-foot { display: none; }
+  .shell { margin-left: 0; }
+}
+@media (max-width: 620px) {
+  main { padding-top: 14px; }
+  .topbar { font-size: 11px; }
+  .hero { display: grid; min-height: 0; gap: 12px; }
+  .hero-scope { max-width: none; }
+  .grid-2, .grid-3, .overview-grid { grid-template-columns: 1fr; }
+  .ring-layout { grid-template-columns: minmax(115px, 1fr) minmax(150px, 1.15fr); }
+  .legend-list { grid-template-columns: 1fr; }
+  .view-head p { font-size: 13px; }
+  th, td { padding: 7px; }
+}
+@media print {
+  .sidebar, .topbar, button, input[type=file], footer { display: none; }
+  .shell { margin-left: 0; }
+  .panel, .metric { box-shadow: none; break-inside: avoid; }
+}
+.selected-row { background: #e8f5f0; }
+.importance-grid { display: grid; gap: 7px 22px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.importance-row { display: grid; grid-template-columns: minmax(50px,.55fr) minmax(50px,1fr) minmax(54px,.35fr); align-items: center; gap: 9px; font-size: 12px; }
+.importance-row strong { text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 620px) { .importance-grid { grid-template-columns: 1fr; } }
+@media (max-width: 620px) {
+  .pareto-chart .chart { min-width: 0; }
+  .pareto-chart .chart text { font-size: 15px; }
+}
+
+.costing { --wc-accent: #0c776c; --wc-grid: #dce6e8; }
+.costing section { scroll-margin-top: 18px; }
+.costing #content { padding-bottom: 52px; }
+.costing .hero { background: linear-gradient(115deg,#142b35,#174c4a); }
+.costing .panel { min-width: 0; }
+.costing .stack { grid-template-columns: minmax(0,1fr); }
+.costing .stack > * { min-width: 0; }
+.costing .score { color: #bbd4ce; margin-left: auto; font-size: 11px; }
+.costing .wc-actions, .wc-controls, .wc-fields { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.costing .wc-actions label.btn { cursor: pointer; }
+.costing .wc-primary { background: var(--wc-accent); color: white; border-color: var(--wc-accent); }
+.wc-fields { margin: 10px 0; }
+.wc-field { position: relative; min-width: 0; display: grid; gap: 3px; color: var(--muted); font-size: 12px; }
+.wc-field input, .wc-field select { color: var(--ink); background: white; border: 1px solid #c8d9df; border-radius: 7px; padding: 5px 7px; min-width: 0; }
+.wc-field input[type=number] { width: 111px; }
+.wc-field input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--wc-accent); }
+.wc-field [aria-invalid=true] { border-color: var(--danger); }
+.wc-metrics { display: grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap: 10px; min-width: 0; }
+.wc-profile { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
+.wc-profile .metric { box-shadow: none; padding: 8px; }
+.wc-profile .metric strong { font-size: 21px; }
+.wc-split { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.08fr); gap: 15px; align-items: center; margin-top: 12px; }
+.wc-wrap { position: relative; max-width: 100%; overflow-x: auto; margin: 8px 0; }
+.wc-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.wc-table th, .wc-table td { padding: 8px 10px; border-bottom: 1px solid var(--wc-grid); text-align: left; }
+.wc-table th { color: var(--muted); background: #f3f7f9; white-space: nowrap; }
+.wc-table td { vertical-align: middle; }
+.wc-table .wc-field { min-width: 67px; }
+.wc-table .wc-field input[type=number] { width: 87px; }
+.wc-table .wc-field > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.wc-chart-card, .wc-callout { padding: 12px; border: 1px solid var(--wc-grid); border-radius: 8px; background: #f9fbfc; min-width: 0; }
+.wc-callout { border-left: 4px solid var(--wc-accent); }
+.wc-svg { width: 100%; height: auto; max-height: 340px; display: block; overflow: hidden; }
+.wc-svg text { fill: var(--ink); font: 13px system-ui,sans-serif; }
+.wc-svg [data-drill] { cursor: pointer; }
+.wc-svg [data-drill]:focus-visible { outline: none; stroke: #142b35; stroke-width: 3px; }
+.wc-svg .wc-grid { stroke: #d6e2e7; stroke-width: 1px; }
+.wc-flow { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 9px; padding: 0; margin: 0; list-style: none; }
+.wc-flow li { position: relative; }
+.wc-flow button { width: 100%; min-height: 48px; text-align: left; display: flex; align-items: center; gap: 6px; }
+.wc-flow button span { color: var(--wc-accent); }
+.wc-flow button[aria-pressed=true], .wc-controls [aria-pressed=true] { background: var(--teal-pale); border-color: var(--wc-accent); }
+.wc-sensitivity { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.wc-sensitivity summary, .costing details > summary { color: var(--teal-dark); cursor: pointer; }
+.costing .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.costing label[for=import-file]:focus-within, .costing label[for=import-file]:has(+ input:focus-visible) { outline: 3px solid #198db8; }
+#report { display: none; }
+@media (max-width: 1000px) { .wc-split, .wc-sensitivity { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .costing #view-nav { width: 100%; max-width: 100%; overflow-x: auto; }
+  .wc-profile { grid-template-columns: 1fr; }
+  .wc-flow { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .costing .wc-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .costing .metric { min-width: 0; padding: 10px; }
+  .costing .metric strong { font-size: 20px; overflow-wrap: anywhere; }
+  .costing .topbar { flex-wrap: wrap; }
+}
+@page { size: A4; margin: 13mm; }
+@media print {
+  .costing { background: white; color: #132530; font-size: 10pt; }
+  .costing .sidebar, .costing .topbar, .costing main, .costing .skip { display: none !important; }
+  .costing .shell { margin: 0; }
+  #report { display: block; }
+  #report h1 { font-size: 24pt; margin-bottom: 4mm; }
+  #report h2 { font-size: 14pt; margin: 4mm 0 2mm; break-after: avoid; }
+  #report .wc-table { font-size: 9pt; }
+  #report .wc-table td, #report .wc-table th { padding: 2mm; }
+  #report thead { display: table-header-group; }
+  #report tr, #report li { break-inside: avoid; }
+  #report p { margin: 2mm 0; }
+  #report a { color: inherit; }
+  #report .wc-svg { max-height: 46mm; break-inside: avoid; }
+  #report .wc-wrap { overflow: visible; }
+}</style>
+</head>
+<body class="costing">
+  <a class="skip" href="#content">跳到主要内容</a>
+  <aside class="sidebar" aria-label="工作台导航">
+    <a class="brand" href="https://xujunlin665-droid.github.io/procurement-decision-dashboard/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>AIDC 采购分析<strong>产品成本核算</strong></span></a>
+    <nav id="view-nav">
+      <a href="#overview">产品概览</a>
+      <a href="#breakdown">成本结构 <span class="score">30分</span></a>
+      <a href="#bom">材料清单 BOM</a>
+      <a href="#process">工艺与作业成本 <span class="score">15分</span></a>
+      <a href="#pricing">出厂价格 <span class="score">20分</span></a>
+      <a href="#optimization">成本优化 <span class="score">15分</span></a>
+      <a href="#sources">来源与报告 <span class="score">10分</span></a>
+    </nav>
+    <div class="sidebar-foot"><span class="status-dot"></span>浏览器内核算<span>返回原采购工作台可使用供应商评价</span></div>
+  </aside>
+  <div class="shell">
+    <div class="topbar"><a href="https://xujunlin665-droid.github.io/procurement-decision-dashboard/">← 原采购决策工作台</a><span class="environment" id="edition">公开演示 · 合成案例</span></div>
+    <main id="content" class="stack">
+      <p class="notice error" id="error" role="alert" hidden></p>
+      <p id="feedback" class="sr-only" role="status"></p>
+      <noscript><p class="notice error">请启用 JavaScript 运行成本模型。</p></noscript>
+      <section id="overview" aria-labelledby="page-title" class="stack">
+        <header class="hero">
+          <div><div class="hero-context">AIDC 采购分析 / 产品成本</div>
+            <h1 id="page-title">产品制造成本核算</h1>
+            <p>SPG12-630W · AGM 高功率阀控式铅酸蓄电池</p>
+          </div>
+          <div class="hero-scope"><span>应用场景</span><strong>数据中心 UPS 备电</strong><small>15分钟恒功率放电 · 25 ℃ · 1.67 V/cell</small></div>
+        </header>
+        <div class="wc-actions" aria-label="文件与报告">
+          <label class="btn" for="import-file">导入本地 JSON／CSV</label><input type="file" id="import-file" class="sr-only" accept=".json,.csv">
+          <button class="btn" id="json">导出参数 JSON</button>
+          <button class="btn" id="params-csv">导出参数 CSV</button>
+          <button class="btn" id="results-csv">导出核算 CSV</button>
+          <button class="btn wc-primary" id="print">打印 A4 报告</button>
+          <button class="btn" id="reset">恢复合成参数</button>
+        </div>
+        <div id="metrics" class="wc-metrics"></div>
+        <div class="panel wc-profile"><div id="specs" class="wc-metrics"></div><div id="batch-control"></div></div>
+      </section>
+      <section id="breakdown" class="panel" aria-labelledby="cost-heading">
+        <div class="panel-head"><div><h2 id="cost-heading">产品成本结构</h2><p>选择分类下钻，查看明细、累计占比和计算依据。</p></div><span class="chip">30分</span></div>
+        <div class="wc-controls" id="drill"></div>
+        <div class="wc-split"><div id="donut"></div><div id="cost-table"></div></div>
+      </section>
+      <section id="bom" class="panel" aria-labelledby="bom-heading">
+        <div class="panel-head"><div><h2 id="bom-heading">BOM 材料核算</h2><p>净用量 ÷ 有效利用率 × 不含增值税单价。元／吨报价自动换算。</p></div></div>
+        <div id="bom-inputs"></div>
+        <div class="wc-split"><div class="wc-chart-card"><h3>材料成本帕累托</h3><div id="pareto"></div></div><div class="wc-chart-card"><h3>材料成本变化</h3><p class="muted">与初始公开合成参数比较，按未舍入值汇总。</p><div id="material-change"></div></div></div>
+      </section>
+      <section id="process" class="panel stack" aria-labelledby="process-heading">
+        <div class="panel-head"><div><h2 id="process-heading">生产工艺与作业成本</h2><p>行业典型内化成路线。点击工序查看成本与动因。</p></div><span class="chip">15分</span></div>
+        <ol class="wc-flow" id="flow"></ol><div id="step-info" class="wc-callout"></div>
+        <div><h3>直接人工</h3><div id="labor-inputs"></div></div>
+        <div><h3>设备折旧</h3><div id="asset-inputs"></div><details><summary>年度折旧明细</summary><div id="schedule"></div></details></div>
+        <div><h3>ABC 制造费用</h3><p class="muted">单只分配额＝年度成本池 ÷ 年度动因总量 × 单只耗用。自动动因按固定池的当前产量或变动池的正常产量计算。</p><div id="abc-inputs"></div><div id="abc-summary"></div></div>
+      </section>
+      <section id="pricing" class="panel stack" aria-labelledby="pricing-heading">
+        <div class="panel-head"><div><h2 id="pricing-heading">出厂价格与目标成本</h2><p>价内费率按不含增值税的售价计提。其他费用默认0%，尚未单独测算。</p></div><span class="chip">20分</span></div>
+        <div id="price-inputs"></div><div class="wc-metrics" id="price-metrics"></div>
+        <div class="wc-split"><div class="wc-chart-card"><h3>出厂价格瀑布图</h3><div id="waterfall"></div></div><div id="price-table"></div></div>
+        <h3>公开市场参考</h3><div id="market"></div>
+      </section>
+      <section id="optimization" class="panel stack" aria-labelledby="optimization-heading">
+        <div class="panel-head"><div><h2 id="optimization-heading">成本优化与敏感性</h2><p>单项结果以当前输入为基线，组合结果按所选措施重新核算。</p></div><span class="chip">15分</span></div>
+        <div id="opt-inputs"></div><div id="opt-results"></div><div id="opt-metrics" class="wc-metrics"></div>
+        <div id="sensitivity" class="wc-sensitivity"></div>
+        <div class="wc-chart-card"><h3>合同采购价格 · 课程案例</h3><p>铅价变动±6%内免调，超额部分传导50%。当前指数取BOM铅报价，调差仅计入合同电池价格。</p><div id="contract-inputs"></div><div class="wc-metrics" id="contract-metrics"></div></div>
+      </section>
+      <section id="sources" class="panel stack" aria-labelledby="source-heading">
+        <div class="panel-head"><div><h2 id="source-heading">数据来源、模型假设与报告</h2><p>展示逻辑按课堂评分顺序组织，A4报告采用当前有效情景。</p></div><span class="chip">来源10分 · 展示10分</span></div>
+        <div id="source-table"></div>
+        <details open><summary>集中模型假设</summary><div id="assumptions"></div></details>
+      </section>
+    </main>
+    <article id="report" aria-label="A4打印报告"></article>
+  </div>
+<script>
+(function (root, factory) {
+  const csv = factory();
+  if (typeof module === "object" && module.exports) module.exports = csv;
+  else root.DashboardCsv = csv;
+})(globalThis, function () {
+  "use strict";
+
+  function parse(input) {
+    const text = String(input).replace(/^\uFEFF/, "");
+    const lines = [];
+    let row = [];
+    let field = "";
+    let state = "plain";
+
+    function finishField() {
+      row.push(field.trim());
+      field = "";
+      state = "plain";
+    }
+
+    function finishRow() {
+      finishField();
+      if (row.length > 1 || row[0] !== "") lines.push(row);
+      row = [];
+    }
+
+    for (let index = 0; index < text.length; index++) {
+      const char = text[index];
+      if (state === "quoted") {
+        if (char !== '"') field += char;
+        else if (text[index + 1] === '"') {
+          field += '"';
+          index++;
+        } else state = "closed";
+        continue;
+      }
+      if (char === ",") finishField();
+      else if (char === "\r" || char === "\n") {
+        finishRow();
+        if (char === "\r" && text[index + 1] === "\n") index++;
+      } else if (state === "closed") {
+        if (!/\s/.test(char)) throw new Error("CSV 引号结束后应接逗号或换行。");
+      } else if (char === '"') {
+        if (field.trim()) throw new Error("CSV 未转义的引号。");
+        field = "";
+        state = "quoted";
+      } else field += char;
+    }
+
+    if (state === "quoted") throw new Error("CSV 引号未闭合。");
+    if (row.length || field.length || state === "closed") finishRow();
+    const [headers, ...values] = lines;
+    if (!headers || headers.some(header => !header)) throw new Error("CSV 缺少有效表头。");
+    if (new Set(headers).size !== headers.length) throw new Error("CSV 表头存在重复字段。");
+
+    const records = values.map((cells, index) => {
+      if (cells.length !== headers.length) throw new Error(`CSV 第 ${index + 1} 条数据的列数与表头不一致。`);
+      return Object.fromEntries(headers.map((name, column) => [name, cells[column]]));
+    });
+    return { headers, records };
+  }
+
+  function stringify(headers, records) {
+    function escape(value) {
+      let content = String(value ?? "");
+      const numeric = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(content);
+      if (!numeric && /^[\s\uFEFF]*[=+\-@]/.test(content)) content = "'" + content;
+      return /[,\r\n"]/.test(content) ? '"' + content.replaceAll('"', '""') + '"' : content;
+    }
+    const lines = [headers.map(escape).join(","), ...records.map(record => headers.map(key => escape(record[key])).join(","))];
+    return "\uFEFF" + lines.join("\r\n") + "\r\n";
+  }
+
+  return { parse, stringify };
+});
+
+(function () {
+  "use strict";
+  const formatters = new Map();
+
+  function formatNumber(value, digits = 0) {
+    if (typeof value !== "number" || !Number.isFinite(value)) return "—";
+    if (!formatters.has(digits)) {
+      formatters.set(digits, new Intl.NumberFormat("zh-CN", {
+        minimumFractionDigits: digits, maximumFractionDigits: digits
+      }));
+    }
+    return formatters.get(digits).format(Object.is(value, -0) ? 0 : value);
+  }
+
+  function percent(ratio, digits = 2) {
+    return typeof ratio === "number" && Number.isFinite(ratio) ? formatNumber(ratio * 100, digits) + "%" : "—";
+  }
+
+  function escape(value) {
+    const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+    return String(value ?? "").replace(/[&<>"']/g, char => entities[char]);
+  }
+
+  function downloadCsv(filename, headers, records) {
+    const url = URL.createObjectURL(new Blob([DashboardCsv.stringify(headers, records)], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function metric(label, value, detail = "") {
+    return `<div class="metric"><span class="metric-label">${escape(label)}</span><strong>${escape(value)}</strong>${detail ? `<small>${escape(detail)}</small>` : ""}</div>`;
+  }
+
+  window.DashboardUI = { formatNumber, percent, escape, downloadCsv, metric };
+})();
+
+</script>
+<script type="module">
+const {materials,pools,steps,measures,defaults,compute,ranked,parameters,readParameters,setPath} = (()=>{
+const materials = [
+  ["lead", "铅当量", "kg", "元／吨"], ["acid", "浓硫酸", "kg", "元／吨"],
+  ["water", "去离子水", "kg", "元／kg"], ["abs", "ABS成型壳体", "kg", "元／kg"],
+  ["agm", "AGM隔板", "kg", "元／kg"], ["terminal", "金属端子", "kg", "元／kg"],
+  ["additives", "添加剂", "份", "元／份"], ["seals", "安全阀及密封组件", "套", "元／套"],
+  ["packaging", "包装材料", "套", "元／套"]
+];
+
+const steps = [
+  ["铅粉及板栅制造", "铅料、设备折旧、维修", "领退料、设备工时"],
+  ["和膏涂板", "铅膏、添加剂、直接人工", "铅膏投料、涂板工时"],
+  ["固化干燥", "能源、设备占用", "固化批次、电表用量"],
+  ["极板处理", "直接人工、耗材", "合格极板片数、人工工时"],
+  ["极群组装", "AGM隔板、直接人工", "极群数量、装配工时"],
+  ["铸焊密封", "端子、ABS壳体、密封组件", "焊接工时、气密一次通过率"],
+  ["注酸化成", "硫酸、去离子水、能源、环保", "化成电耗、注液量、处理量"],
+  ["检测包装", "质量检测、外包装", "检测批次、合格品数量"]
+];
+
+const pools = [
+  ["depreciation", "设备折旧", "固定", "机时"],
+  ["maintenance", "固定维修", "固定", "机时"],
+  ["fixedEnvironment", "固定环保", "固定", "折合只"],
+  ["indirectLabor", "间接人工", "固定", "折合只"],
+  ["energy", "能源", "变动", "kWh"],
+  ["quality", "质量检测", "变动", "检测次数"],
+  ["supplies", "辅助耗材", "变动", "折合只"],
+  ["variableEnvironment", "变动环保", "变动", "处理当量"]
+];
+
+const measures = [
+  ["yield", "提高铅料有效利用率", "建立领退料与回收台账", "容量、高倍率性能和极板一致性"],
+  ["energy", "降低单位耗电量", "按化成批次计量，核对实际电价", "容量,化成一次通过率与酸雾治理"],
+  ["volume", "提高年度合格产量", "核实瓶颈工位和设备余量", "良率、交付能力与环保设施负荷"],
+  ["abs", "降低ABS结构件成本", "确认供应商替代件或加工报价", "阻燃、气密、耐酸和尺寸"]
+];
+
+const bom = (quantity, price, vat = 0, yieldRate = 1) => ({ quantity, price, vat, yieldRate });
+const pool = (annual, basis, use = basis) => ({ annual, basis, use, manualTotal: 0 });
+
+function defaults() {
+  return {
+    schema: 1,
+    volume: 100000,
+    batch: 1000,
+    bom: {
+      lead: bom(33, 16175, 0.13, 0.98), acid: bom(3.2, 1827, 0.13), water: bom(6.3, 0.2),
+      abs: bom(3, 13), agm: bom(1.2, 32), terminal: bom(0.3, 75), additives: bom(1, 8),
+      seals: bom(1, 6), packaging: bom(1, 12)
+    },
+    hours: [0.15, 0.16, 0.10, 0.11, 0.23, 0.17, 0.16, 0.12],
+    laborRate: 35,
+    asset: { original: 20000000, salvage: 0.05, life: 10, normalVolume: 100000, method: "straight", year: 1 },
+    abc: {
+      depreciation: pool(0, 1), maintenance: pool(400000, 1), fixedEnvironment: pool(500000, 1),
+      indirectLabor: pool(200000, 1), energy: pool(1200000, 15), quality: pool(500000, 1),
+      supplies: pool(400000, 1), variableEnvironment: pool(400000, 1)
+    },
+    pricing: { expense: 0.10, profit: 0.12, consumption: 0.04, other: 0, vat: 0.13, target: 1100 },
+    optimization: { yield: false, energy: false, volume: false, abs: false, leadYield: 0.995, kwh: 13.5,
+      tariff: 0.8, targetVolume: 125000, absDiscount: 0.10 },
+    contract: { leadIndex: 16175, batteryPrice: 1100 }
+  };
+}
+
+const sum = values => values.reduce((total, value) => total + value, 0);
+const rates = ["expense", "profit", "consumption", "other"];
+const ratio = (part, total) => total ? part / total : 0;
+const valid = (n, min, max = 1e12) => Number.isFinite(n) && n >= min && n <= max;
+const integer = (n, min, max = 1e9) => Number.isInteger(n) && valid(n, min, max);
+function need(condition, message) {
+  if (!condition) throw new RangeError(message);
+}
+
+function validate(x) {
+  need(integer(x.volume, 1) && integer(x.batch, 1), "合格产量和采购批量须为正整数。");
+  need(valid(x.laborRate, 0) && x.hours.length === steps.length && x.hours.every(h => valid(h, 0, 24))
+    && sum(x.hours) > 0, "人工费率须非负，各工序工时须在0至24小时之间，且总工时须大于0。");
+  for (const [id, label] of materials) {
+    const { quantity, price, vat, yieldRate } = x.bom[id];
+    need(valid(quantity, 0) && valid(price, 0) && valid(vat, 0, 1) && yieldRate > 0
+      && valid(yieldRate, 0, 1), label + "用量和价格须非负，税率须在0至100%，利用率须大于0且不超过100%。");
+  }
+  const a = x.asset;
+  need(valid(a.original, 0) && valid(a.salvage, 0, 1) && integer(a.life, 1, 100)
+    && integer(a.year, 1, a.life) && integer(a.normalVolume, 1)
+    && ["straight", "sumYears"].includes(a.method), "检查折旧原值、残值率、年限、选择年度及正常产量。");
+  for (const [id, label] of pools) {
+    const { annual, basis, use, manualTotal } = x.abc[id];
+    need(valid(annual, 0) && basis > 0 && valid(basis, 0) && valid(use, 0)
+      && valid(manualTotal, 0), label + "成本池须非负，标准动因须大于0，单只耗用及年度覆盖动因须非负。");
+  }
+  const p = x.pricing;
+  need([...rates, "vat"].every(key => valid(p[key], 0, 0.999999))
+    && sum([...rates, "vat"].map(key => p[key])) < 1 && valid(p.target, 0),
+  "税率及费用率须非负，税率、费用率与利润率之和须小于100%。");
+  const o = x.optimization;
+  need(o.leadYield > 0 && valid(o.leadYield, 0, 1) && valid(o.kwh, 0) && valid(o.tariff, 0)
+    && integer(o.targetVolume, 1) && valid(o.absDiscount, 0, 1), "检查降本目标、单位用电、电价及目标产量。");
+  need(x.contract.leadIndex > 0 && valid(x.contract.leadIndex, 0)
+    && valid(x.contract.batteryPrice, 0), "合同基期铅价须为正数，基期采购价须非负。");
+  return x;
+}
+
+function depreciation(asset) {
+  const base = asset.original * (1 - asset.salvage);
+  return Array.from({ length: asset.life }, (_, index) => {
+    const amount = asset.method === "straight"
+      ? base / asset.life : base * (asset.life - index) / (asset.life * (asset.life + 1) / 2);
+    return { label: "第" + (index + 1) + "年", amount };
+  });
+}
+
+function contractAdjustment(base, current, batteryPrice, batch) {
+  const change = (current - base) / base;
+  const excess = Math.max(0, Math.abs(change) - 0.06);
+  const rate = excess > Number.EPSILON ? Math.sign(change) * excess * 0.5 : 0;
+  return { change, rate, adjustment: batteryPrice * rate, price: batteryPrice * (1 + rate),
+    batchAdjustment: batteryPrice * rate * batch };
+}
+
+const priceLabels = { expense: "期间费用", profit: "目标利润", consumption: "消费税", other: "其他适用费用" };
+
+function calculate(input) {
+  const bomRows = materials.map(([id, label, unit, priceUnit]) => {
+    const row = input.bom[id];
+    const divisor = (priceUnit === "元／吨" ? 1000 : 1) * (1 + row.vat);
+    const unitNet = row.price / divisor;
+    const purchased = row.quantity / row.yieldRate;
+    return { id, label, unit, priceUnit, ...row, purchased, unitNet, amount: purchased * unitNet,
+      formula: row.quantity + " ÷ " + row.yieldRate + " × " + row.price + " ÷ " + divisor };
+  });
+
+  const labor = steps.map(([label], index) => ({
+    label, hours: input.hours[index], amount: input.hours[index] * input.laborRate,
+    formula: input.hours[index] + " h × " + input.laborRate + " 元/h"
+  }));
+
+  const schedule = depreciation(input.asset);
+  const annualDepreciation = schedule[input.asset.year - 1].amount;
+  const abc = pools.map(([id, label, behavior, driver]) => {
+    const row = input.abc[id];
+    const annual = id === "depreciation" ? annualDepreciation : row.annual;
+    const volume = behavior === "固定" ? input.volume : input.asset.normalVolume;
+    const total = row.manualTotal || row.basis * volume;
+    const rate = annual / total;
+    return { id, label, behavior, driver, annual, total, rate, use: row.use, amount: rate * row.use,
+      formula: annual + " ÷ " + total + " × " + row.use };
+  });
+
+  const group = (label, rows, formula) => ({ label, rows, amount: sum(rows.map(row => row.amount)), formula });
+  const groups = [
+    group("直接材料", bomRows, "Σ 材料净用量 ÷ 有效利用率 × 不含增值税单价"),
+    group("直接人工", labor, "Σ 工序工时 × 综合人工费率"),
+    group("制造费用", abc, "Σ 年度成本池 ÷ 年度动因总量 × 单只动因耗用")
+  ];
+  const [material, directLabor, overhead] = groups.map(group => group.amount);
+  const production = material + directLabor + overhead;
+  const unallocated = sum(abc.map(row => row.amount));
+  const denominator = 1 - sum(rates.map(key => input.pricing[key]));
+  const exVat = production / denominator;
+  const vat = exVat * input.pricing.vat;
+  const inclusive = exVat + vat;
+  const targetProduction = input.pricing.target / (1 + input.pricing.vat) * denominator;
+  const waterfall = [{ label: "生产成本", amount: production },
+    ...rates.map(key => ({ key, label: priceLabels[key], amount: exVat * input.pricing[key] })),
+    { label: "销项增值税", amount: vat }];
+  return { bom: bomRows, labor, hours: sum(input.hours), abc, schedule, annualDepreciation, groups, material,
+    directLabor, overhead, unallocated, production, exVat, vat, inclusive, targetProduction, waterfall,
+    fixedBudget: sum(abc.filter(row => row.behavior === "固定").map(row => row.annual)),
+    contract: contractAdjustment(input.contract.leadIndex, input.bom.lead.price, input.contract.batteryPrice, input.batch) };
+}
+
+function updateVolume(x, volume) {
+  // Existing manual denominators are scaled only in scenario comparisons.
+  for (const [id, , behavior] of pools) {
+    if (behavior === "固定" && x.abc[id].manualTotal) x.abc[id].manualTotal *= volume / x.volume;
+  }
+  x.volume = volume;
+}
+
+function compute(input) {
+  validate(input);
+  const base = calculate(input);
+  function compare(enabled) {
+    const x = structuredClone(input);
+    const o = x.optimization;
+    if (enabled.includes("yield")) x.bom.lead.yieldRate = Math.max(x.bom.lead.yieldRate, o.leadYield);
+    if (enabled.includes("energy")) {
+      // Use the measured tariff for the incremental kWh saving, preserving the base ABC allocation.
+      const energy = base.abc.find(row => row.id === "energy");
+      const saving = Math.min(energy.amount, Math.max(0, energy.use - o.kwh) * o.tariff);
+      x.abc.energy.annual = (energy.amount - saving) / (energy.use || 1) * energy.total;
+    }
+    if (enabled.includes("volume")) updateVolume(x, Math.max(x.volume, o.targetVolume));
+    if (enabled.includes("abs")) x.bom.abs.price *= 1 - o.absDiscount;
+    const result = calculate(x);
+    const saving = base.production - result.production;
+    return { production: result.production, inclusive: result.inclusive, saving, batchSaving: saving * input.batch };
+  }
+  const sensitivity = {
+    lead: [0.8, 0.9, 1, 1.1, 1.2].map(multiplier => {
+      const x = structuredClone(input);
+      x.bom.lead.price *= multiplier;
+      return { driver: x.bom.lead.price, ...calculate(x) };
+    }),
+    volume: [0.8, 0.9, 1, 1.1, 1.25].map(multiplier => {
+      const x = structuredClone(input);
+      updateVolume(x, Math.max(1, Math.round(x.volume * multiplier)));
+      return { driver: x.volume / x.asset.normalVolume, ...calculate(x) };
+    }),
+    profit: [-0.04, -0.02, 0, 0.02, 0.04].map(delta => {
+      const x = structuredClone(input);
+      x.pricing.profit += delta;
+      if (!(x.pricing.profit >= 0 && sum([...rates, "vat"].map(key => x.pricing[key])) < 1)) return null;
+      return { driver: x.pricing.profit, ...calculate(x) };
+    }).filter(Boolean)
+  };
+  const chosen = measures.map(([id]) => id).filter(id => input.optimization[id]);
+  return { ...base, sensitivity, optimized: compare(chosen),
+    measures: Object.fromEntries(measures.map(([id]) => [id, compare([id])])) };
+}
+
+function ranked(rows, total = sum(rows.map(row => row.amount))) {
+  let cumulative = 0;
+  return [...rows].sort((a, b) => b.amount - a.amount).map(row => {
+    cumulative += row.amount;
+    return { ...row, share: ratio(row.amount, total), cumulative: ratio(cumulative, total) };
+  });
+}
+
+function parameters(object, path = "") {
+  return Object.entries(object).flatMap(([key, value]) => {
+    const field = path ? path + "." + key : key;
+    return value !== null && typeof value === "object" ? parameters(value, field) : [[field, value]];
+  });
+}
+
+function setPath(object, field, value) {
+  const keys = field.split(".");
+  const key = keys.pop();
+  const parent = keys.reduce((node, part) => node[part], object);
+  parent[key] = value;
+}
+
+function readParameters(records, fromCsv = false) {
+  const result = defaults();
+  const fields = new Map(parameters(result));
+  const seen = new Set();
+  for (const [field, value] of records) {
+    if (!fields.has(field) || seen.has(field)) throw new Error("参数路径未知或重复：" + field);
+    const expected = fields.get(field);
+    let parsed = value;
+    if (fromCsv) {
+      if (typeof expected === "number") parsed = value.trim() ? Number(value) : NaN;
+      if (typeof expected === "boolean") parsed = value === "true" ? true : value === "false" ? false : value;
+    }
+    if (typeof parsed !== typeof expected || (field === "schema" && parsed !== 1)) {
+      throw new Error("参数类型或版本有误：" + field);
+    }
+    setPath(result, field, parsed);
+    seen.add(field);
+  }
+  return validate(result);
+}
+
+return {materials,pools,steps,measures,defaults,compute,ranked,parameters,readParameters,setPath};
+})();
+const {sources,assumptions,markets} = (()=>{
+const sources = [
+  ["圣阳 SPG12-630W 官方规格书","2024-12（文件路径）","12 V、155 Ah（10小时率）、47 kg、630 W/cell（15分钟，1.67 V/cell，25 ℃）","制造商技术参数。重量为近似规格，容量和功率按对应测试条件。","https://www.sacredsun.com/uploads/soft/241206/1-241206164920.pdf"],
+  ["圣阳股份2025年年度报告","2026-04-24","电池成本构成与行业规模","公司多产品合计数据，供结构校验。","https://static.cninfo.com.cn/finalpage/2026-04-24/1225172160.PDF"],
+  ["Mysteel 2026年6月铅市场均价","2026-06-30","1#铅锭均价 16,175 元／吨","市场指数。模型假设含13%增值税，合金、物流与实际结算条件另核。","https://youse.mysteel.com/a/26063015/D1A69ECD73D6C802.html"],
+  ["生意社 ABS 商品报价动态","2026-12-04","PA-757 部分报价 13,000 元／吨","原料牌号和交货地特定。成型壳体13元／kg为工程估算。","https://www.100ppi.com/news/detail-20261204-6585152.html"],
+  ["隆众资讯 98%硫酸价格指数","2026-06-29","2026年6月均价 1,827 元／吨","国内指数。模型假设含13%增值税，实际到厂价随区域与运费变化。","https://nenghua.mysteel.com/a/26062913/59568CE28BA988DD.html"],
+  ["中国化学与物理电源行业协会 铅酸蓄电池制造工艺","2014（协会历史资料）","板栅、极板、装配、内外化成","行业典型工艺，具体工厂的流程和作业分配依据待核。","https://www.ciaps.org.cn/news/show-htm-itemid-6248.html"],
+  ["财税〔2015〕16号","2015-01-26","2016年起铅蓄电池消费税率4%","模型按境内生产销售的价内税口径单列。","https://fgk.chinatax.gov.cn/zcfgk/c102416/c5203962/content.html"],
+  ["中华人民共和国增值税法","2024-12-25通过，2026-01-01施行","一般货物销售适用13%税率","模型采用国内一般计税，购入价格与进项凭证待核。","https://jiangsu.chinatax.gov.cn/art/2024/12/26/art_8349_486700.html"],
+  ["中国政府采购网 大庆市数据局机房设备更换项目","2025-12-25","黎耀12 V／100 Ah，360块，810元／块","容量、品牌、交付服务和项目条款存在差异，仅用作异规格参考。","https://www.ccgp.gov.cn/cggg/dfgg/cjgg/202512/t20251225_25989523.htm"]
+];
+
+const assumptions = [
+  "公开合成情景的采购批量为1,000只，采购目标和基期合同电池价均为1,100元／只。可编辑或通过本机导入替换。",
+  "标称47 kg是产品规格。BOM中铅为计价当量，硫酸和去离子水为工艺投料，添加剂和包装按采购计价单位处理。它们用于核价。",
+  "材料用量、有效利用率、未单独引证的辅料价格、单位工时分工、资产参数、ABC年度预算、动因假设和利润率均为课堂工程估算。默认各工序工时合计1.2 h。",
+  "固定成本池自动年度动因以当前合格产量为基数，变动池以正常产量为基数并保持资源费率。年度覆盖值填0使用自动值。敏感性与增产模拟按产量比放缩固定池的手工动因。基准固定预算由折旧、固定维修、固定环保及间接人工构成。",
+  "ABC将成本池分配至单只合格品。工序级金额统一标注未分配，待取得分工序电表、机时、批次等记录再分配。",
+  "电耗措施按每只减少的kWh乘给定电价，节约上限为能源池单位成本。组合节约以同一采购批量比较，增产只摊薄固定成本。",
+  "合同调差基于采购电池价格和铅指数，按超过±6%部分的50%计算。模型其他费用率为0%，附加税费尚未单独测算。"
+];
+
+const markets = [
+  ["黎耀 LY-BA12100Z", "12 V／100 Ah", 360, 810, "异规格参考 · 采购成交", 8]
+];
+
+return {sources,assumptions,markets};
+})();
+const {donut,pareto,waterfall,sensitivity} = (()=>{
+const colors = ["#147e72", "#3479a7", "#be7628", "#7674ac", "#696b71", "#568f62", "#a75564", "#377689", "#6e8f9e"];
+const palette = index => colors[index % colors.length];
+const { escape: esc, formatNumber: number, percent } = window.DashboardUI;
+const total = rows => rows.reduce((sum, row) => sum + row.amount, 0);
+const svg = (width, height, label, contents) => '<svg class="wc-svg" role="img" aria-label="' +
+  esc(label) + '" viewBox="0 0 ' + width + ' ' + height + '">' + contents + '</svg>';
+const tx = (x, y, value, anchor = "start") => '<text x="' + x + '" y="' + y +
+  '" text-anchor="' + anchor + '">' + esc(value) + '</text>';
+const rect = (x, y, w, h, fill) => '<rect x="' + x + '" y="' + y + '" width="' + w +
+  '" height="' + h + '" rx="2" fill="' + fill + '"/>';
+
+function donut(rows, label, selectable) {
+  const aggregate = total(rows);
+  let offset = 0;
+  const segments = rows.map((item, index) => {
+    const span = aggregate ? 100 * item.amount / aggregate : 0;
+    const title = item.label + " · " + number(item.amount, 2) + " 元";
+    const action = selectable && span > 0 ? ' data-drill="' + index + '" tabindex="0" role="button" aria-label="' +
+      esc(title) + '"' : "";
+    const markup = '<circle cx="170" cy="132" r="91" fill="none" stroke="' + palette(index) +
+      '" stroke-width="32" pathLength="100" stroke-dasharray="' + span + ' ' + (100 - span) +
+      '" stroke-dashoffset="' + (-offset) + '" transform="rotate(-90 170 132)"' + action +
+      '><title>' + esc(title) + '</title></circle>';
+    offset += span;
+    return markup;
+  }).join("");
+  return svg(340, 264, label, '<circle cx="170" cy="132" r="91" fill="none" stroke="#e1ebe9" stroke-width="32"/>' +
+    segments + tx(170, 124, label, "middle") + tx(170, 149, number(aggregate, 2) + " 元／只", "middle"));
+}
+
+function pareto(rows) {
+  const max = rows[0]?.amount || 1;
+  const width = 470;
+  const left = 124;
+  const span = 255;
+  const points = [];
+  let markup = tx(left, 17, "金额（元）") + tx(460, 17, "累计占比", "end");
+  rows.forEach((row, index) => {
+    const y = 34 + 27 * index;
+    const w = span * row.amount / max;
+    points.push((left + row.cumulative * span) + "," + (y + 7));
+    markup += tx(5, y + 11, row.label) + rect(left, y, w, 14, "#28877c") +
+      tx(462, y + 11, percent(row.cumulative, 1), "end");
+  });
+  markup += '<polyline points="' + points.join(" ") + '" stroke="#b46823" stroke-width="2" fill="none"/>';
+  return svg(width, 42 + rows.length * 27, "材料成本条形与累计占比折线", markup);
+}
+
+function waterfall(rows, inclusive) {
+  const width = 510;
+  const top = 27;
+  const bottom = 206;
+  const scale = (bottom - top) / (inclusive || 1);
+  const short = ["生产成本", "期间费用", "目标利润", "消费税", "其他费用", "增值税", "含税价"];
+  const items = [...rows, { label: "含税价", amount: inclusive }];
+  let before = 0;
+  let markup = '<path class="wc-grid" d="M 12 ' + bottom + ' H 500"/>';
+  items.forEach((row, index) => {
+    const final = index === items.length - 1;
+    const running = final ? inclusive : before + row.amount;
+    const x = 14 + 71 * index;
+    const y = bottom - scale * running;
+    markup += rect(x, y, 55, Math.max(1, row.amount * scale), final ? "#183945" : palette(index)) +
+      tx(x + 27, Math.max(15, y - 5), number(row.amount, 2), "middle") +
+      tx(x + 27, 226, short[index], "middle");
+    if (!final) markup += '<path class="wc-grid" d="M ' + (x + 55) + ' ' + y + ' h 16"/>';
+    before = running;
+  });
+  return svg(width, 238, "生产成本至含增值税出厂价瀑布图，单位元每只", markup);
+}
+
+function sensitivity(rows, format) {
+  const width = 350;
+  const min = Math.min(...rows.map(row => row.inclusive));
+  const max = Math.max(...rows.map(row => row.inclusive));
+  const points = rows.map((row, index) => ({ x: 30 + 290 * index / Math.max(rows.length - 1, 1),
+    y: 105 - (row.inclusive - min) / (max - min || 1) * 75, row }));
+  return svg(width, 132, "敏感性情景的含增值税出厂价", '<path class="wc-grid" d="M 15 108 H 335"/>' +
+    '<polyline fill="none" stroke="#18877a" stroke-width="2" points="' +
+    points.map(({x,y}) => x + "," + y).join(" ") + '"/>' +
+    points.map(({x,y,row}) => '<circle cx="' + x + '" cy="' + y + '" r="3.5" fill="#18877a"/>' +
+      tx(x, y - 7, number(row.inclusive, 0), "middle") + tx(x, 125, format(row.driver), "middle")).join(""));
+}
+
+return {donut,pareto,waterfall,sensitivity};
+})();
+
+const { escape: esc, formatNumber: number, percent, metric, downloadCsv } = window.DashboardUI;
+const $ = id => document.getElementById(id);
+const money = value => number(value, 2);
+const unit = value => money(value) + " 元／只";
+const text = (id, value) => { $(id).textContent = value; };
+const write = (id, html) => { $(id).innerHTML = html; };
+const reference = defaults();
+const referenceCost = compute(reference);
+let state = defaults();
+let draft = structuredClone(state);
+let result = compute(state);
+let selection = null;
+let stepIndex = 0;
+let edition = "公开演示 · 合成案例";
+
+function table(headers, rows) {
+  const wrap = (tag, cells) => cells.map(cell => "<" + tag + ">" + cell + "</" + tag + ">").join("");
+  return '<div class="wc-wrap"><table class="wc-table"><thead><tr>' + wrap("th", headers) +
+    "</tr></thead><tbody>" + rows.map(row => "<tr>" + wrap("td", row) + "</tr>").join("") + "</tbody></table></div>";
+}
+
+function field(label, path, value, kind = "number") {
+  const attr = ' data-field="' + path + '"';
+  let control;
+  if (kind === "method") {
+    control = '<select' + attr + '><option value="straight"' + (value === "straight" ? " selected" : "") +
+      '>年限平均法</option><option value="sumYears"' + (value === "sumYears" ? " selected" : "") + '>年数总和法</option></select>';
+  } else if (kind === "check") {
+    control = '<input type="checkbox"' + attr + (value ? " checked" : "") + ">";
+  } else {
+    const shown = kind === "percent" ? Number((100 * value).toPrecision(12)) : value;
+    control = '<input type="number" inputmode="decimal" step="any"' + attr +
+      ' data-kind="' + kind + '" value="' + esc(shown) + '">';
+  }
+  return '<label class="wc-field"><span>' + esc(label) + "</span>" + control + "</label>";
+}
+function fields(items) {
+  return '<div class="wc-fields">' + items.map(item => field(...item)).join("") + "</div>";
+}
+function dataCell(key) {
+  return '<span data-value="' + key + '">—</span>';
+}
+
+function renderEditors() {
+  write("batch-control", fields([["采购批量（只）", "batch", state.batch]]));
+  write("bom-inputs", table(["材料", "净用量", "采购单价", "价内增值税 %", "有效利用率 %", "不含税成本／只"],
+    materials.map(([id, label, u, pu]) => {
+      const path = "bom." + id + ".";
+      const row = state.bom[id];
+      return [esc(label) + '<br><small>' + esc(u + " · " + pu) + "</small>",
+        field(label + "净用量（" + u + "）", path + "quantity", row.quantity),
+        field(label + "采购价（" + pu + "）", path + "price", row.price),
+        field(label + "价内增值税百分比", path + "vat", row.vat, "percent"),
+        field(label + "有效利用率百分比", path + "yieldRate", row.yieldRate, "percent"), dataCell("bom-" + id)];
+    })));
+  write("labor-inputs", fields([["综合人工费率（元/h）", "laborRate", state.laborRate],
+    ...steps.map(([label], index) => [label + "（h）", "hours." + index, state.hours[index]])]));
+  const asset = state.asset;
+  write("asset-inputs", fields([["设备原值（元）","asset.original",asset.original],
+    ["净残值率 %","asset.salvage",asset.salvage,"percent"],["使用年限","asset.life",asset.life],
+    ["折旧方法","asset.method",asset.method,"method"],["核算年度","asset.year",asset.year],
+    ["正常年产量（只）","asset.normalVolume",asset.normalVolume],["当前年合格产量（只）","volume",state.volume]]));
+  write("abc-inputs", table(["成本池", "标准动因／只", "年度预算（元）", "年度动因覆盖值（0＝自动）", "单只耗用", "实际年度动因", "元／只"],
+    pools.map(([id, label, behavior, driver]) => {
+      const row = state.abc[id];
+      const path = "abc." + id + ".";
+      return [esc(label) + "<br><small>" + esc(behavior + " · " + driver) + "</small>",
+        field(label + "标准动因", path + "basis", row.basis),
+        id === "depreciation" ? dataCell("depreciation-budget") : field(label + "年度预算", path + "annual", row.annual),
+        field(label + "年度动因覆盖值，0为自动", path + "manualTotal", row.manualTotal),
+        field(label + "单只动因耗用", path + "use", row.use), dataCell("driver-" + id), dataCell("abc-" + id)];
+    })));
+  write("price-inputs", fields([["期间费用率 %", "pricing.expense", state.pricing.expense, "percent"],
+    ["目标利润率 %", "pricing.profit", state.pricing.profit, "percent"],
+    ["消费税率 %", "pricing.consumption", state.pricing.consumption, "percent"],
+    ["增值税率 %", "pricing.vat", state.pricing.vat, "percent"],
+    ["其他费用率 %", "pricing.other", state.pricing.other, "percent"],
+    ["目标含税采购价（元／只）", "pricing.target", state.pricing.target]]));
+  const o = state.optimization;
+  write("opt-inputs", fields([["目标铅利用率 %", "optimization.leadYield", o.leadYield, "percent"],
+    ["目标用电（kWh／只）", "optimization.kwh", o.kwh], ["电价（元/kWh）", "optimization.tariff", o.tariff],
+    ["目标年产量（只）", "optimization.targetVolume", o.targetVolume], ["ABS降幅 %", "optimization.absDiscount", o.absDiscount, "percent"]]));
+  write("opt-results", table(["启用", "措施", "实施条件", "质量约束", "单项节约／只", "采购批量节约"],
+    measures.map(([id, label, condition, quality]) => [field("启用" + label, "optimization." + id, o[id], "check"),
+      esc(label), esc(condition), esc(quality.replace(",", "、")), dataCell("opt-" + id), dataCell("batch-" + id)])));
+  write("contract-inputs", fields([["合同基期铅指数（元／吨）", "contract.leadIndex", state.contract.leadIndex],
+    ["基期电池含税采购价（元／只）", "contract.batteryPrice", state.contract.batteryPrice]]));
+}
+
+function renderStep() {
+  const [label, cost, driver] = steps[stepIndex];
+  write("flow", steps.map(([name], index) => '<li><button class="btn" type="button" data-step="' + index +
+    '" aria-pressed="' + (index === stepIndex) + '"><span>' + (index + 1) + " →</span>" + esc(name) + "</button></li>").join(""));
+  write("step-info", "<strong>" + esc(label) + "</strong><p>对应成本 " + esc(cost) +
+    " ｜ 动因证据 " + esc(driver) + " ｜ 模型直接人工 " + unit(result.labor[stepIndex].amount) +
+    " ｜ 工序级制造费用 未分配</p>");
+}
+
+function renderBreakdown() {
+  const section = selection === null ? null : result.groups[selection];
+  const rows = section ? section.rows : result.groups;
+  const label = section ? section.label : "生产成本";
+  const buttons = ["总览", ...result.groups.map(group => group.label)];
+  write("drill", buttons.map((name, index) => '<button class="btn" data-select="' + (index - 1) +
+    '" aria-pressed="' + (index - 1 === (selection ?? -1)) + '">' + name + "</button>").join(""));
+  write("donut", donut(rows, label, selection === null));
+  write("cost-table", table(["构成", "元／只", "占本层", "累计", "计算公式"], ranked(rows).map(row =>
+    [esc(row.label), money(row.amount), percent(row.share), percent(row.cumulative), esc(row.formula)])));
+}
+
+function renderStatic() {
+  write("specs", [metric("额定电压","12 V"), metric("10小时率容量","155 Ah"),
+    metric("近似重量","47 kg"),metric("15分钟放电","630 W/cell")].join(""));
+  write("source-table", table(["来源", "日期", "引用数据", "适用限制"], sources.map(([title,date,value,limit,url]) =>
+    ['<a rel="noopener" href="' + url + '">' + esc(title) + "</a>",esc(date),esc(value),esc(limit)])));
+  write("assumptions", "<ul>" + assumptions.map(line => "<li>" + esc(line) + "</li>").join("") + "</ul>");
+  write("market", table(["公开采购品名", "规格", "数量", "采购单价", "比价口径"], markets.map(([name,spec,count,price,note,source]) =>
+    [esc(name),esc(spec),number(count),unit(price),'<a rel="noopener" href="' + sources[source][4] + '">' + esc(note) + "</a>"])));
+}
+
+const priceRows = () => [...result.waterfall.slice(0, -1).map(row => [row.label, money(row.amount)]),
+  ["不含增值税出厂价", "<strong>" + money(result.exVat) + "</strong>"],
+  ["销项增值税", money(result.vat)],
+  ["含增值税出厂价", "<strong>" + money(result.inclusive) + "</strong>"]];
+
+function renderReport() {
+  write("report", "<h1>SPG12-630W 产品制造成本报告</h1><p>" + esc(edition) +
+    " ｜ 年合格产量 " + number(state.volume) + " 只 ｜ 对比采购批量 " + number(state.batch) +
+    " 只</p><p>12 V · 155 Ah（10小时率）· 约47 kg · 15分钟630 W/cell（25 ℃，1.67 V/cell）</p>" +
+    "<h2>成本拆解</h2>" + table(["分类","元／只","占比"], ranked(result.groups).map(row =>
+      [esc(row.label),money(row.amount),percent(row.share)])) +
+    table(["材料","净用量","有效利用率","未税金额／只"],result.bom.map(row =>
+      [esc(row.label),number(row.quantity,3)+" "+row.unit,percent(row.yieldRate),money(row.amount)])) +
+    "<p>直接人工 " + number(result.hours,3) + " h × " + money(state.laborRate) + " 元/h。生产成本 " + unit(result.production) +
+    "。</p><h2>生产工艺与ABC</h2><p>" + steps.map(([name]) => esc(name)).join(" → ") +
+    "。成本池分配至单只，工序级制造费用未分配。</p>" +
+    table(["成本池","年度预算","年度动因","单位分配"],result.abc.map(row =>
+      [esc(row.label),money(row.annual),number(row.total,2),money(row.amount)])) +
+    "<h2>出厂价格推算</h2><p>不含增值税出厂价＝生产成本 ÷（1−价内费率合计）。含增值税价＝不含增值税出厂价 ×（1＋增值税率）。</p>" +
+    table(["组成","元／只"],priceRows()) + waterfall(result.waterfall,result.inclusive) +
+    "<p>目标含税采购价对应目标生产成本 " + unit(result.targetProduction) + "。异规格政府采购参考为12 V／100 Ah、810元／只。</p>" +
+    "<h2>成本优化</h2>" + table(["措施","启用","单项改善／只","批量改善"],measures.map(([id,label]) =>
+      [esc(label),state.optimization[id] ? "是" : "否",money(result.measures[id].saving),money(result.measures[id].batchSaving)])) +
+    "<p>组合改善 " + unit(result.optimized.saving) + "。合同±6%免调，超额部分传导50%，当前合同单只调差 " +
+    unit(result.contract.adjustment) + "。</p><h2>来源及适用限制</h2><ol>" +
+    sources.map(([title,date,value,limit,url]) => '<li><a href="' + url + '">' + esc(title) +
+      "</a> · " + esc(date + " · " + value + "。 " + limit) + "</li>").join("") +
+    "</ol><p>工程参数与A4报告均来自当前有效输入，所有汇总在展示前保留完整精度。</p>");
+}
+
+function renderResults() {
+  const r = result;
+  text("edition", edition);
+  write("metrics", [metric("生产成本／只",unit(r.production)), metric("含增值税出厂价／只",unit(r.inclusive)),
+    metric("材料占生产成本",percent(r.production ? r.material / r.production : 0)),
+    metric("采购规模",number(state.batch) + " 只", "模型含税货值 ¥" + money(r.inclusive * state.batch))].join(""));
+  renderBreakdown();
+  renderStep();
+  const values = {};
+  for (const row of r.bom) values["bom-" + row.id] = money(row.amount);
+  for (const row of r.abc) {
+    values["abc-" + row.id] = money(row.amount);
+    values["driver-" + row.id] = number(row.total, 2);
+  }
+  values["depreciation-budget"] = money(r.annualDepreciation);
+  for (const [id] of measures) {
+    values["opt-" + id] = unit(r.measures[id].saving);
+    values["batch-" + id] = money(r.measures[id].batchSaving) + " 元";
+  }
+  for (const element of document.querySelectorAll("[data-value]")) element.textContent = values[element.dataset.value];
+  write("pareto", pareto(ranked(r.bom)));
+  write("material-change", table(["材料", "变化（元／只）"], [...r.bom.map((row,index) =>
+    [esc(row.label),money(row.amount-referenceCost.bom[index].amount)]),
+    ["<strong>材料合计变化</strong>", "<strong>" + money(r.material-referenceCost.material) + "</strong>"]]));
+  let cumulative = 0;
+  write("schedule", table(["折旧年度","年度折旧","累计折旧"], r.schedule.map(row => {
+    cumulative += row.amount;
+    return [esc(row.label),money(row.amount),money(cumulative)];
+  })));
+  write("abc-summary", '<p class="wc-callout">人工 ' + unit(r.directLabor) + " ｜ 制造费用 " + unit(r.overhead) +
+    " ｜ 固定制造费用年度预算 " + money(r.fixedBudget) + " 元 ｜ 工序级未分配 " + unit(r.unallocated) + "</p>");
+  write("price-metrics", [metric("不含增值税出厂价",unit(r.exVat)),metric("含增值税出厂价",unit(r.inclusive)),
+    metric("目标生产成本",unit(r.targetProduction),"目标含税采购价反推"),
+    metric("与目标生产成本差额", unit(r.production - r.targetProduction),"正数表示当前超目标")].join(""));
+  write("waterfall", waterfall(r.waterfall,r.inclusive));
+  write("price-table", table(["价格组成","元／只"],priceRows()));
+  write("opt-metrics",[metric("组合单只节约",unit(r.optimized.saving)),metric("组合批量节约",money(r.optimized.batchSaving)+" 元"),
+    metric("优化后生产成本",unit(r.optimized.production)),metric("优化后含税出厂价",unit(r.optimized.inclusive))].join(""));
+  write("sensitivity", [
+    ["铅价（元／吨）",r.sensitivity.lead,value => number(value)],
+    ["产能利用率",r.sensitivity.volume,value => percent(value,0)],
+    ["目标利润率",r.sensitivity.profit,value => percent(value,0)]
+  ].map(([label,rows,formatter]) => '<div class="wc-chart-card"><h3>' + label + "</h3>" +
+    sensitivity(rows,formatter) + "<details><summary>情景明细</summary>" +
+    table([label,"生产成本","含税出厂价"], rows.map(row =>
+      [formatter(row.driver),money(row.production),money(row.inclusive)])) + "</details></div>").join(""));
+  const c = r.contract;
+  write("contract-metrics",[metric("铅指数变动",percent(c.change)),metric("合同调差率",percent(c.rate)),
+    metric("合同调差",unit(c.adjustment),"批量调差 ¥" + money(c.batchAdjustment)),metric("调整后含税采购价",unit(c.price))].join(""));
+}
+
+function showError(message) {
+  text("error",message);
+  $("error").hidden = !message;
+}
+function update(event) {
+  const el = event.target;
+  const path = el.dataset.field;
+  if (!path) return;
+  const value = el.type === "checkbox" ? el.checked : el.tagName === "SELECT" ? el.value : el.valueAsNumber;
+  setPath(draft,path,el.dataset.kind === "percent" ? value / 100 : value);
+  try {
+    const next = compute(draft);
+    for (const invalid of document.querySelectorAll('[aria-invalid="true"]')) invalid.removeAttribute("aria-invalid");
+    state = structuredClone(draft);
+    result = next;
+    showError("");
+    renderResults();
+    text("feedback","已重新计算成本与图表。");
+  } catch (error) {
+    el.setAttribute("aria-invalid","true");
+    showError(error.message + " 当前显示最近一次有效的结果。");
+  }
+}
+
+function replace(next, label) {
+  result = compute(next);
+  state = next;
+  draft = structuredClone(state);
+  edition = label;
+  showError("");
+  renderEditors();
+  renderResults();
+  text("feedback",label);
+}
+$("content").addEventListener("input",update);
+$("content").addEventListener("click",event => {
+  const target = event.target.closest("[data-select],[data-step],[data-drill]");
+  if (!target) return;
+  if (target.dataset.step !== undefined) {
+    stepIndex = Number(target.dataset.step);
+    renderStep();
+    document.querySelector('[data-step="' + stepIndex + '"]').focus();
+    return;
+  }
+  const id = Number(target.dataset.select ?? target.dataset.drill);
+  selection = id < 0 ? null : id;
+  renderBreakdown();
+  document.querySelector('[data-select="' + id + '"]').focus();
+});
+$("donut").addEventListener("keydown", event => {
+  if (["Enter"," "].includes(event.key) && event.target.hasAttribute("data-drill")) {
+    event.preventDefault();
+    event.target.dispatchEvent(new MouseEvent("click",{bubbles:true}));
+  }
+});
+
+$("import-file").addEventListener("change",async event => {
+  const picker = event.target;
+  const file = picker.files[0];
+  if (!file) return;
+  try {
+    if (file.size > 250000) throw new Error("参数文件请控制在250 KB以内。");
+    const raw = (await file.text()).replace(/^\uFEFF/,"");
+    if (/\.csv$/i.test(file.name)) {
+      const {headers,records} = window.DashboardCsv.parse(raw);
+      if (headers.join(",") !== "path,value") throw new Error("请使用 path,value 参数CSV格式。");
+      replace(readParameters(records.map(row => [row.path,row.value]),true),"本地导入 · 课程案例");
+    } else if (/\.json$/i.test(file.name)) {
+      const object = JSON.parse(raw);
+      if (!object || Array.isArray(object) || object.schema !== 1) throw new Error("参数JSON需要 schema: 1。");
+      replace(readParameters(parameters(object)),"本地导入 · 课程案例");
+    } else throw new Error("请选择JSON或CSV参数文件。");
+  } catch (error) {
+    showError(error.message);
+  } finally {
+    picker.value = "";
+  }
+});
+$("reset").addEventListener("click",() => replace(defaults(),"公开演示 · 合成案例"));
+$("json").addEventListener("click",() => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "costing-parameters.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+});
+$("params-csv").addEventListener("click",() => downloadCsv("costing-parameters.csv",["path","value"],
+  parameters(state).map(([path,value]) => ({path,value}))));
+$("results-csv").addEventListener("click",() => {
+  const records = [["BOM",result.bom],["直接人工",result.labor],["ABC",result.abc],["出厂价",result.waterfall],
+    ["汇总",[{label:"生产成本",amount:result.production},{label:"不含增值税出厂价",amount:result.exVat},
+      {label:"含增值税出厂价",amount:result.inclusive},{label:"目标生产成本",amount:result.targetProduction}]],
+    ["降本",measures.map(([id,label])=>({label,amount:result.measures[id].saving}))],
+    ["合同",[{label:"合同调差",amount:result.contract.adjustment}]]].flatMap(([category,rows]) =>
+      rows.map(row => ({category,item:row.label,amount:row.amount,formula:row.formula ?? ""})));
+  downloadCsv("costing-results.csv",["category","item","amount","formula"],records);
+});
+window.addEventListener("beforeprint",renderReport);
+$("print").addEventListener("click",() => { renderReport(); window.print(); });
+renderStatic();
+renderEditors();
+renderResults();
+renderReport();
+
+</script>
+</body>
+</html>

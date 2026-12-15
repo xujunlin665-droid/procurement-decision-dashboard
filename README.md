@@ -1,5 +1,11 @@
 # 采购成本与供应商决策 Dashboard
 
+## 产品制造成本核算工作台
+
+[打开工作台](costing/) · [公式、参数与验收](docs/costing/README.md)
+
+SPG12-630W 的独立静态模块覆盖BOM、工艺与ABC、出厂定价、降本及数据追溯。可导入本地JSON或CSV，导出核算明细和A4报告。
+
 面向数据中心 UPS 与蓄电池采购的交互式分析工作台，串联报价对账、合同价格风险、技术核验和供应商评价。
 
 **[在线演示 · GitHub Pages](https://xujunlin665-droid.github.io/procurement-decision-dashboard/)**  

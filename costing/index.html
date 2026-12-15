@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>产品制造成本核算工作台 · AIDC采购</title>
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="workbench.css">
+  <script defer src="../js/csv.js"></script>
+  <script defer src="../js/ui.js"></script>
+  <script type="module" src="workbench.mjs"></script>
+</head>
+<body class="costing">
+  <a class="skip" href="#content">跳到主要内容</a>
+  <aside class="sidebar" aria-label="工作台导航">
+    <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>AIDC 采购分析<strong>产品成本核算</strong></span></a>
+    <nav id="view-nav">
+      <a href="#overview">产品概览</a>
+      <a href="#breakdown">成本结构 <span class="score">30分</span></a>
+      <a href="#bom">材料清单 BOM</a>
+      <a href="#process">工艺与作业成本 <span class="score">15分</span></a>
+      <a href="#pricing">出厂价格 <span class="score">20分</span></a>
+      <a href="#optimization">成本优化 <span class="score">15分</span></a>
+      <a href="#sources">来源与报告 <span class="score">10分</span></a>
+    </nav>
+    <div class="sidebar-foot"><span class="status-dot"></span>浏览器内核算<span>返回原采购工作台可使用供应商评价</span></div>
+  </aside>
+  <div class="shell">
+    <div class="topbar"><a href="../index.html">← 原采购决策工作台</a><span class="environment" id="edition">公开演示 · 合成案例</span></div>
+    <main id="content" class="stack">
+      <p class="notice error" id="error" role="alert" hidden></p>
+      <p id="feedback" class="sr-only" role="status"></p>
+      <noscript><p class="notice error">请启用 JavaScript 运行成本模型。</p></noscript>
+      <section id="overview" aria-labelledby="page-title" class="stack">
+        <header class="hero">
+          <div><div class="hero-context">AIDC 采购分析 / 产品成本</div>
+            <h1 id="page-title">产品制造成本核算</h1>
+            <p>SPG12-630W · AGM 高功率阀控式铅酸蓄电池</p>
+          </div>
+          <div class="hero-scope"><span>应用场景</span><strong>数据中心 UPS 备电</strong><small>15分钟恒功率放电 · 25 ℃ · 1.67 V/cell</small></div>
+        </header>
+        <div class="wc-actions" aria-label="文件与报告">
+          <label class="btn" for="import-file">导入本地 JSON／CSV</label><input type="file" id="import-file" class="sr-only" accept=".json,.csv">
+          <button class="btn" id="json">导出参数 JSON</button>
+          <button class="btn" id="params-csv">导出参数 CSV</button>
+          <button class="btn" id="results-csv">导出核算 CSV</button>
+          <button class="btn wc-primary" id="print">打印 A4 报告</button>
+          <button class="btn" id="reset">恢复合成参数</button>
+        </div>
+        <div id="metrics" class="wc-metrics"></div>
+        <div class="panel wc-profile"><div id="specs" class="wc-metrics"></div><div id="batch-control"></div></div>
+      </section>
+      <section id="breakdown" class="panel" aria-labelledby="cost-heading">
+        <div class="panel-head"><div><h2 id="cost-heading">产品成本结构</h2><p>选择分类下钻，查看明细、累计占比和计算依据。</p></div><span class="chip">30分</span></div>
+        <div class="wc-controls" id="drill"></div>
+        <div class="wc-split"><div id="donut"></div><div id="cost-table"></div></div>
+      </section>
+      <section id="bom" class="panel" aria-labelledby="bom-heading">
+        <div class="panel-head"><div><h2 id="bom-heading">BOM 材料核算</h2><p>净用量 ÷ 有效利用率 × 不含增值税单价。元／吨报价自动换算。</p></div></div>
+        <div id="bom-inputs"></div>
+        <div class="wc-split"><div class="wc-chart-card"><h3>材料成本帕累托</h3><div id="pareto"></div></div><div class="wc-chart-card"><h3>材料成本变化</h3><p class="muted">与初始公开合成参数比较，按未舍入值汇总。</p><div id="material-change"></div></div></div>
+      </section>
+      <section id="process" class="panel stack" aria-labelledby="process-heading">
+        <div class="panel-head"><div><h2 id="process-heading">生产工艺与作业成本</h2><p>行业典型内化成路线。点击工序查看成本与动因。</p></div><span class="chip">15分</span></div>
+        <ol class="wc-flow" id="flow"></ol><div id="step-info" class="wc-callout"></div>
+        <div><h3>直接人工</h3><div id="labor-inputs"></div></div>
+        <div><h3>设备折旧</h3><div id="asset-inputs"></div><details><summary>年度折旧明细</summary><div id="schedule"></div></details></div>
+        <div><h3>ABC 制造费用</h3><p class="muted">单只分配额＝年度成本池 ÷ 年度动因总量 × 单只耗用。自动动因按固定池的当前产量或变动池的正常产量计算。</p><div id="abc-inputs"></div><div id="abc-summary"></div></div>
+      </section>
+      <section id="pricing" class="panel stack" aria-labelledby="pricing-heading">
+        <div class="panel-head"><div><h2 id="pricing-heading">出厂价格与目标成本</h2><p>价内费率按不含增值税的售价计提。其他费用默认0%，尚未单独测算。</p></div><span class="chip">20分</span></div>
+        <div id="price-inputs"></div><div class="wc-metrics" id="price-metrics"></div>
+        <div class="wc-split"><div class="wc-chart-card"><h3>出厂价格瀑布图</h3><div id="waterfall"></div></div><div id="price-table"></div></div>
+        <h3>公开市场参考</h3><div id="market"></div>
+      </section>
+      <section id="optimization" class="panel stack" aria-labelledby="optimization-heading">
+        <div class="panel-head"><div><h2 id="optimization-heading">成本优化与敏感性</h2><p>单项结果以当前输入为基线，组合结果按所选措施重新核算。</p></div><span class="chip">15分</span></div>
+        <div id="opt-inputs"></div><div id="opt-results"></div><div id="opt-metrics" class="wc-metrics"></div>
+        <div id="sensitivity" class="wc-sensitivity"></div>
+        <div class="wc-chart-card"><h3>合同采购价格 · 课程案例</h3><p>铅价变动±6%内免调，超额部分传导50%。当前指数取BOM铅报价，调差仅计入合同电池价格。</p><div id="contract-inputs"></div><div class="wc-metrics" id="contract-metrics"></div></div>
+      </section>
+      <section id="sources" class="panel stack" aria-labelledby="source-heading">
+        <div class="panel-head"><div><h2 id="source-heading">数据来源、模型假设与报告</h2><p>展示逻辑按课堂评分顺序组织，A4报告采用当前有效情景。</p></div><span class="chip">来源10分 · 展示10分</span></div>
+        <div id="source-table"></div>
+        <details open><summary>集中模型假设</summary><div id="assumptions"></div></details>
+      </section>
+    </main>
+    <article id="report" aria-label="A4打印报告"></article>
+  </div>
+</body>
+</html>
