@@ -116,19 +116,19 @@
     }
     const yTicks = [-1, -.5, 0, .5, 1];
     const xTicks = [-.4, -.3, -.2, -.1, 0, .1, .2, .3, .4];
-    return `<div class="chart-scroll" tabindex="0"><svg class="chart large" viewBox="0 0 716 274" role="img" aria-label="铅价变化与合同调整额。免调区间为正负${thresholdText}。当前合同调整额 ${signed(current.adjustment, money)}。">
-      <rect x="${x(-data.leadThreshold)}" y="39" width="${x(data.leadThreshold) - x(-data.leadThreshold)}" height="185" fill="#e2f5ee"/>
+    return `<div class="chart-scroll" tabindex="0"><svg class="chart large" viewBox="-10 -5 732 285" role="img" aria-label="铅价变化与合同调整额。免调区间为正负${thresholdText}。当前合同调整额 ${signed(current.adjustment, money)}。">
+      <rect x="${x(-data.leadThreshold)}" y="39" width="${x(data.leadThreshold) - x(-data.leadThreshold)}" height="185" fill="var(--accent-soft)"/>
       <text x="18" y="20">合同调整额（万元）</text><text x="373" y="54" text-anchor="middle" class="chart-value">免调区间</text>
       ${yTicks.map(scale => {
         const position = y(scale * magnitude);
         return `<line x1="65" x2="681" y1="${position}" y2="${position}" class="${scale ? "grid-line" : "axis"}"/><text x="56" y="${position + 4}" text-anchor="end">${signed(scale * magnitude / 10000, tick => number(tick))}</text>`;
       }).join("")}
       <line x1="${x(current.change)}" x2="${x(current.change)}" y1="41" y2="224" stroke="#697c87" stroke-dasharray="4 4"/>
-      ${xTicks.map(change => `<text x="${x(change)}" y="245" text-anchor="middle">${signed(change, ratio => percent(ratio, 0))}</text>`).join("")}
-      <polyline points="${curve(current)}" fill="none" stroke="#0b8274" stroke-width="3"/>
-      ${alternative ? `<polyline points="${curve(alternative)}" fill="none" stroke="#a96324" stroke-width="3" stroke-dasharray="7 4"/><circle cx="${x(alternative.change)}" cy="${y(alternative.adjustment)}" r="5" fill="#fff" stroke="#a96324" stroke-width="2"/>` : ""}
-      <circle cx="${x(current.change)}" cy="${y(current.adjustment)}" r="5.5" fill="#fff" stroke="#0b8274" stroke-width="2.5"><title>${signed(current.change, percent)} · ${signed(current.adjustment, money)}</title></circle><text x="681" y="266" text-anchor="end">铅价变动率</text>
-      </svg></div><div class="legend"><span><i class="swatch"></i>现行条款</span>${alternative ? '<span><i class="swatch" style="--swatch:#a96324"></i>备选假设（虚线）</span>' : ""}<span>灰色虚线定位当前情景</span></div>`;
+      ${xTicks.map((change, i) => `<text class="${i % 2 ? "minor-label" : ""}" x="${x(change)}" y="245" text-anchor="middle">${signed(change, ratio => percent(ratio, 0))}</text>`).join("")}
+      <polyline points="${curve(current)}" fill="none" stroke="var(--accent)" stroke-width="3"/>
+      ${alternative ? `<polyline points="${curve(alternative)}" fill="none" stroke="var(--contrast)" stroke-width="3" stroke-dasharray="7 4"/><circle cx="${x(alternative.change)}" cy="${y(alternative.adjustment)}" r="5" fill="#fff" stroke="var(--contrast)" stroke-width="2"/>` : ""}
+      <circle cx="${x(current.change)}" cy="${y(current.adjustment)}" r="5.5" fill="#fff" stroke="var(--accent)" stroke-width="2.5"><title>${signed(current.change, percent)} · ${signed(current.adjustment, money)}</title></circle><text x="681" y="266" text-anchor="end">铅价变动率</text>
+      </svg></div><div class="legend"><span><i class="swatch"></i>现行条款</span>${alternative ? '<span><i class="swatch" style="--swatch:var(--contrast)"></i>备选假设（虚线）</span>' : ""}<span>灰色虚线定位当前情景</span></div>`;
   }
 
   function mountScenarios() {
@@ -137,7 +137,7 @@
     app.innerHTML = `
       <article class="panel stack">
         <div class="panel-head"><div><h2>综合降本模拟</h2><p>固定数量与铅价，分别调整电池本体及电池架与连接线的假设降幅</p></div><span class="chip amber">假设测算</span></div>
-        <div class="actions"><button class="btn" type="button" data-preset="1,3">保守</button><button class="btn" type="button" data-preset="3,8">中性</button><button class="btn" type="button" data-preset="5,15">积极</button><button class="btn" type="button" data-preset="0,0">重置</button></div>
+        <div class="actions presets" role="group" aria-label="预设降本情景"><button class="btn" type="button" data-preset="1,3">保守</button><button class="btn" type="button" data-preset="3,8">中性</button><button class="btn" type="button" data-preset="5,15">积极</button><button class="btn" type="button" data-preset="0,0">重置</button></div>
         <div class="grid-2">${range("d", "电池本体折扣", 0, 15, 0.1, 3)}${range("a", "电池架及连接线降幅", 0, 30, 0.1, 8)}</div>
         <div class="kpi-grid" id="saving-metrics" aria-live="polite"></div><p class="formula" id="saving-split"></p>
         <p class="notice amber">以 ${money(data.accessorySavingsBasis, 0)} 作为电池架与连接线的试算金额。${html(data.accessoryScope)} 降幅和实施费用按独立情景核对。</p>
@@ -165,6 +165,10 @@
       </article>`;
 
     function renderSaving() {
+      const preset = [get("d").value, get("a").value].join(",");
+      app.querySelectorAll("[data-preset]").forEach(button => {
+        button.setAttribute("aria-pressed", String(button.dataset.preset === preset));
+      });
       const scenario = model.savingsScenario(rate("d"), rate("a"));
       for (const id of ["d", "a"]) get(id + "-output").textContent = percent(rate(id), 1);
       get("saving-metrics").innerHTML = [

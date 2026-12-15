@@ -134,12 +134,12 @@
   function drawApproximation(sets) {
     const population = state.rows.length;
     const bins = [
-      { label: '下近似', note: '可确定属于该类别', ids: sets.lower, color: '#0f766e' },
-      { label: '边界域', note: '相同条件下标签冲突', ids: sets.boundary, color: '#c2893f' },
-      { label: '域外', note: '可确定不属于该类别', ids: sets.outside, color: '#b9c7d7' },
+      { label: '下近似', note: '可确定属于该类别', ids: sets.lower, color: '#3863df' },
+      { label: '边界域', note: '相同条件下标签冲突', ids: sets.boundary, color: '#d99034' },
+      { label: '域外', note: '可确定不属于该类别', ids: sets.outside, color: '#b6c1d1' },
     ];
     const upper = `<tr><td>上近似</td><td class="number">${sets.upper.length}</td><td>${formatIds(sets.upper)}</td></tr>`;
-    return `<div role="img" aria-label="${bins.map((bin) => `${bin.label} ${bin.ids.length} 个`).join('，')}" style="display:flex;height:11px;overflow:hidden;border-radius:6px;background:#edf1f5;margin:4px 0 12px">
+    return `<div role="img" aria-label="${bins.map((bin) => `${bin.label} ${bin.ids.length} 个`).join('，')}" style="display:flex;height:11px;overflow:hidden;border-radius:3px;background:#edf1f5;margin:4px 0 12px">
         ${bins.map((bin) => `<span style="width:${bin.ids.length / population * 100}%;background:${bin.color}"></span>`).join('')}
       </div>
       <div class="scroll"><table class="table" aria-label="近似集合成员"><thead><tr><th scope="col">集合</th><th scope="col" class="number">对象数</th><th scope="col">成员</th></tr></thead><tbody>

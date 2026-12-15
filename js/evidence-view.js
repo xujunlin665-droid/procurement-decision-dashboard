@@ -23,7 +23,7 @@
       <div class="notice">${html(technical.conditionNote)}</div>
       <div class="grid-2">
         <label class="field">UPS 需求配置<select id="backup-config">${configurations.map((item, index) => `<option value="${index}">${html(item.configuration)}</option>`).join("")}</select></label>
-        <label class="field"><span>假设有效功率降幅 <output id="backup-derating-label" for="backup-derating"></output></span><input id="backup-derating" type="range" min="0" max="20" step="0.5" value="0"></label>
+          <label class="field" for="backup-derating"><span>假设有效功率降幅 <output id="backup-derating-label" for="backup-derating"></output></span><input id="backup-derating" type="range" min="0" max="20" step="0.5" value="0"></label>
       </div>
       <div id="backup-metrics" class="kpi-grid" aria-live="polite"></div>
       <div id="backup-review" class="stack" aria-live="polite"></div>

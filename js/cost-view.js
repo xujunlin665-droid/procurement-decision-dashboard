@@ -9,7 +9,7 @@
   const yuan = (value, digits = 0) => Number.isFinite(value) ? number(value, digits) + " 元" : "—";
   const wan = value => Number.isFinite(value) ? number(value / 10000, 2) + " 万元" : "—";
   const signed = (value, formatter) => (value > 0 ? "+" : "") + formatter(value);
-  const chartColors = ["#0b8274", "#78a9bd", "#dc9c52", "#45728d", "#9f94c6", "#687e84"];
+  const chartColors = ["#3863e8", "#18a68e", "#f2a64d", "#8c73d9", "#63b7db", "#8e9bb0"];
 
   function table(headers, rows, numeric = [], foot = null) {
     return `<div class="scroll" tabindex="0" role="region" aria-label="${html(headers[0])}数据表"><table><thead><tr>${headers.map((label, i) => `<th scope="col" class="${numeric.includes(i) ? "number" : ""}">${html(label)}</th>`).join("")}</tr></thead>
@@ -64,19 +64,27 @@
       metric("安装及其他成本", yuan(other), "含附件、安装及备件"),
       metric("采购数量", number(data.quantity) + " 只", "供应单价 " + yuan(data.unitPrice) + " / 只")
     ].join("");
-    let angle = 0;
-    const stops = rows.map((row, index) => {
-      const start = angle;
-      angle += row.share * 360;
-      return `${chartColors[index]} ${start}deg ${angle}deg`;
+    let offset = 0;
+    const slices = rows.map((row, i) => {
+      const start = offset;
+      offset += row.share * 100;
+      return `<circle cx="100" cy="100" r="87" pathLength="100" fill="none" stroke="${chartColors[i]}"
+        stroke-width="24" stroke-dasharray="${row.share * 100} 100" stroke-dashoffset="${-start}" data-index="${i}"/>`;
     });
-    get("cost-structure").innerHTML = `<div class="ring-layout"><div class="donut" role="img" aria-label="蓄电池供应占比 ${percent(summary.batteryShare)}" style="background:conic-gradient(${stops.join(",")})"><div class="donut-hole"><strong>${percent(summary.batteryShare)}</strong><small>蓄电池供应占比</small></div></div>
-        <ul class="legend-list">${rows.map((row, i) => `<li><span class="swatch" style="--swatch:${chartColors[i]}"></span><span>${html(row.label)}</span><strong>${percent(row.share)}</strong></li>`).join("")}</ul></div>`;
+    get("cost-structure").innerHTML = `<div class="ring-layout">
+      <div class="donut" aria-hidden="true">
+        <svg viewBox="0 0 200 200" width="200" height="200" aria-hidden="true"><g transform="rotate(-90 100 100)">${slices.join("")}</g></svg>
+        <div class="donut-hole"><strong>${percent(summary.batteryShare)}</strong><small>蓄电池供应占比</small></div>
+      </div>
+      <ul class="legend-list" aria-label="各分项占比">${rows.map((row, i) => `<li><button type="button" data-index="${i}" aria-pressed="false">
+        <span class="swatch" style="--swatch:${chartColors[i]}"></span><span>${html(row.label)}</span><strong>${percent(row.share)}</strong>
+      </button></li>`).join("")}</ul></div>`;
     get("pareto").innerHTML = paretoChart(rows);
     get("cost-details").innerHTML = table(["成本项目", "含税金额（元）", "占基准总额", "累计占比"], rows.map(row => [
       row.label, number(row.amount), percent(row.share), percent(row.cumulativeShare)
     ]), [1, 2, 3], [data.baselineLabel, number(data.baseline), "100.00%", "—"]) +
       `<p class="formula group-space">明细合计 ${yuan(summary.total)}，合计与审批基准差额 ${yuan(summary.difference)}。电池本体及附件合计占 ${percent(summary.batteryAndAccessoryShare)}。</p>`;
+    linkCostCharts(rows);
     if (data.rowsDetail?.length) {
       get("cost-details").insertAdjacentHTML("beforeend", `<details class="group-space"><summary>展开附件供装明细</summary>
         ${table(["附件", "数量", "计量单位", "供应单价", "安装单价", "供装合计", "来源"], data.rowsDetail.map(([name, units, unit, supply, install, source]) => [
@@ -90,6 +98,59 @@
         source: data.source
       })));
     });
+  }
+
+  // Use the same sorted rows for both charts, the labels and the detail table.
+  function linkCostCharts(rows) {
+    const overview = document.querySelector(".overview-grid");
+    const ring = get("cost-structure");
+    const tip = get("cost-tip");
+    const buttons = [...ring.querySelectorAll("button")];
+    const marks = [...overview.querySelectorAll("[data-index]")];
+    const details = [...get("cost-details").querySelectorAll("tbody tr")];
+    let selected = -1;
+    details.forEach((tr, i) => {
+      tr.style.setProperty("--swatch", chartColors[i]);
+      tr.style.setProperty("--share", rows[i].share * 100 + "%");
+    });
+    function highlight(index) {
+      const row = rows[index];
+      ring.querySelector("strong").textContent = percent(row ? row.share : rows[0].share);
+      ring.querySelector("small").textContent = (row || rows[0]).label + "占比";
+      marks.forEach(mark => mark.classList.toggle("highlight", Number(mark.dataset.index) === index));
+      details.forEach((tr, i) => tr.classList.toggle("highlight", i === index));
+      tip.hidden = !row;
+      if (!row) return;
+      tip.innerHTML = `<b>${html(row.label)}</b><span>${yuan(row.amount)} · 累计 ${percent(row.cumulativeShare)}</span>`;
+      const plot = get("pareto");
+      const target = plot.querySelector(`[data-index="${index}"]`).getBoundingClientRect();
+      const center = target.left - plot.getBoundingClientRect().left + target.width / 2;
+      tip.style.left = Math.max(0, Math.min(plot.clientWidth - tip.offsetWidth, center - tip.offsetWidth / 2)) + "px";
+    }
+    function select(index) {
+      selected = index === selected ? -1 : index;
+      buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === selected)));
+      highlight(selected);
+    }
+    marks.forEach(mark => {
+      const i = Number(mark.dataset.index);
+      mark.addEventListener("pointerenter", event => {
+        if (event.pointerType !== "touch") highlight(i);
+      });
+      mark.addEventListener("pointerleave", () => highlight(selected));
+      mark.addEventListener("click", () => select(i));
+    });
+    buttons.forEach((button, i) => {
+      button.addEventListener("focus", () => highlight(i));
+      button.addEventListener("blur", () => highlight(selected));
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !tip.hidden) select(selected);
+    });
+    document.addEventListener("pointerdown", event => {
+      if (selected >= 0 && !overview.contains(event.target)) select(selected);
+    });
+    window.addEventListener("resize", () => { if (!tip.hidden) highlight(selected); });
   }
 
   function paretoChart(rows) {
@@ -109,10 +170,11 @@
     return `<div class="chart-scroll pareto-chart" tabindex="0" role="region" aria-label="成本帕累托"><svg class="chart" viewBox="0 0 579 222" role="img" aria-label="成本帕累托图。电池本体为最大分项，完整金额与累计比例见成本明细。">
       <text x="4" y="17">金额（万元）</text><text x="561" y="17" text-anchor="end">累计占比</text>
       ${grid}${rightMarks}<line class="axis" x1="53" x2="515" y1="191" y2="191"/>
-      ${rows.map((row, i) => `<rect x="${x(i) - 15}" y="${amountY(row.amount)}" width="30" height="${191 - amountY(row.amount)}" rx="3" fill="${i === 0 ? "#0b8274" : "#77a9b8"}"><title>${html(row.label)} ${yuan(row.amount)}</title></rect><text x="${x(i)}" y="212" text-anchor="middle">${html(shortNames[row.id] || row.label)}</text>`).join("")}
-      <polyline points="${rows.map((row, i) => `${x(i)},${shareY(row.cumulativeShare)}`).join(" ")}" fill="none" stroke="#a96324" stroke-width="2.8"/>
-      ${rows.map((row, i) => `<circle cx="${x(i)}" cy="${shareY(row.cumulativeShare)}" r="3.8" fill="#fff" stroke="#a96324" stroke-width="2"><title>${html(row.label)} 累计 ${percent(row.cumulativeShare)}</title></circle>`).join("")}
-      </svg></div><div class="legend"><span><i class="swatch"></i>分项金额</span><span><i class="swatch" style="--swatch:#a96324"></i>累计占比</span></div>`;
+      ${rows.map((row, i) => `<rect x="${x(i) - 17}" y="${amountY(row.amount)}" width="34" height="${191 - amountY(row.amount)}" rx="2" fill="var(--accent)"/><text x="${x(i)}" y="213" text-anchor="middle">${html(shortNames[row.id] || row.label)}</text>`).join("")}
+      <polyline points="${rows.map((row, i) => `${x(i)},${shareY(row.cumulativeShare)}`).join(" ")}" fill="none" stroke="var(--series)" stroke-width="2.6"/>
+      ${rows.map((row, i) => `<circle cx="${x(i)}" cy="${shareY(row.cumulativeShare)}" r="4" fill="#fff" stroke="var(--series)" stroke-width="2.2"/>`).join("")}
+      ${rows.map((row, i) => `<rect data-index="${i}" x="${x(i) - 38}" y="26" width="76" height="194" fill="transparent"/>`).join("")}
+      </svg></div><div id="cost-tip" aria-hidden="true" hidden></div>`;
   }
 
   function renderBenchmark() {
@@ -154,7 +216,7 @@
     review.addEventListener("change", show);
     if (data.benchmarkExample) {
       const loadDemo = document.createElement("button");
-      loadDemo.className = "btn";
+      loadDemo.className = "btn btn-primary";
       loadDemo.type = "button";
       loadDemo.textContent = "加载模拟对比";
       loadDemo.addEventListener("click", () => {
@@ -196,7 +258,7 @@
       }).join("")}<text x="5" y="19">万元</text>
       ${bars.map((bar, index) => {
         const nextX = x(index + 1) - 19;
-        const color = bar.total ? "#0b8274" : bar.delta >= 0 ? "#c5874f" : "#528ba6";
+        const color = bar.total ? "var(--accent)" : bar.delta >= 0 ? "var(--contrast)" : "var(--series)";
         const valueY = y(bar.end);
         return `<rect x="${x(index) - 19}" y="${Math.min(y(bar.start), valueY)}" width="38" height="${Math.max(1, Math.abs(y(bar.start) - valueY))}" fill="${color}" rx="2"><title>${html(bar.label)} ${bar.total ? wan(bar.delta) : signed(bar.delta, wan)}</title></rect>
           ${index < bars.length - 1 ? `<line x1="${x(index) + 19}" x2="${nextX}" y1="${valueY}" y2="${valueY}" stroke="#91a5ae" stroke-dasharray="3 3"/>` : ""}

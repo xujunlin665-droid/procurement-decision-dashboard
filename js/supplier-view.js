@@ -7,7 +7,7 @@
   const model = window.SupplierModel;
   const { escape: escapeHtml, formatNumber, percent, metric, downloadCsv } = window.DashboardUI;
   const names = Object.fromEntries(model.dimensions.map(dimension => [dimension.key, dimension.name]));
-  const colors = ['#096c72', '#2860aa', '#9d5228', '#733e88', '#5a641b', '#36616f'];
+  const colors = ['#3159dc', '#087c73', '#b05b18', '#8151c5', '#596a20', '#536984'];
   const dash = ['none', '7 3', '3 2', '9 3 2 3', '12 3', '2 3'];
   const gateLabels = { PASS: '通过', FAIL: '不通过', PENDING: '待核实' };
   const resultColumns = ['data_origin', 'comparison_scope', 'supplier_id', 'supplier_name', 'admission', 'missing_fields', 'evidence_ref',
@@ -57,7 +57,7 @@
           <label class="field" for="supplier-dimension">变动维度
             <select id="supplier-dimension">${model.dimensions.map((item, index) => `<option value="${index}">${item.name}</option>`).join('')}</select>
           </label>
-          <label class="field" for="supplier-target">情景权重 <output id="supplier-target-label"></output>
+          <label class="field" for="supplier-target"><span>情景权重 <output id="supplier-target-label" for="supplier-target"></output></span>
             <input type="range" id="supplier-target" min="0" max="100" step="0.1">
           </label>
         </div>
@@ -169,7 +169,7 @@
     const outline = values => values.map((value, index) => xy(index, value).join(',')).join(' ');
     const polygons = [0.25, 0.5, 0.75, 1].map(level => `<polygon points="${outline([level, level, level, level])}" fill="none" stroke="#c2cfd8"/>`).join('');
     const axes = model.dimensions.map((_, index) => `<line x1="194" y1="116" x2="${xy(index, 1)[0]}" y2="${xy(index, 1)[1]}" stroke="#c2cfd8"/>`).join('');
-    const paths = candidates.map((item, index) => `<polygon points="${outline(item.dimensionScores.map(value => value / 100))}" fill="${colors[index]}" fill-opacity=".07" stroke="${colors[index]}" stroke-width="2.4" stroke-dasharray="${dash[index]}"/>`).join('');
+    const paths = candidates.map((item, index) => `<polygon data-series="${plain(item.id)}" points="${outline(item.dimensionScores.map(value => value / 100))}" fill="${colors[index]}" fill-opacity=".07" stroke="${colors[index]}" stroke-width="2.4" stroke-dasharray="${dash[index]}"/>`).join('');
     return `<svg viewBox="0 0 388 244" role="img" aria-label="四维供应商得分雷达图，精确数据见上方评分表" style="width:100%;max-height:278px;">
       ${polygons}${axes}${paths}
       <g fill="#40566a" font-size="12" text-anchor="middle">
@@ -190,7 +190,7 @@
     const hasSelection = chosenRadar && chosenRadar.every(id => !id || result.scored.some(item => item.id === id));
     if (!hasSelection) chosenRadar = result.scored.slice(0, 3).map(item => item.id);
     const viewed = chosenRadar.map(id => result.scored.find(item => item.id === id));
-    el('radar').innerHTML = `<div class="scroll"><fieldset style="min-inline-size:0;border:0;margin:0;padding:0">
+    el('radar').innerHTML = `<div class="radar-controls"><fieldset style="min-inline-size:0;border:0;margin:0;padding:0">
       <legend class="muted">比较供应商（最多三家）</legend>
       ${[0, 1, 2].map(index => `<select style="max-width:100%;margin:3px" aria-label="雷达图供应商 ${index + 1}" data-supplier-radar="${index}">
       <option value="">无</option>${result.scored.map(item => `<option value="${plain(item.id)}" ${item.id === chosenRadar[index] ? 'selected' : ''}>${plain(item.id)} · ${plain(item.name)}</option>`).join('')}</select>`).join('')}
@@ -236,7 +236,7 @@
     const paths = candidates.map((item, candidateIndex) => {
       const atZero = model.sensitivity([item], weights.primary, index, 0).scored[0].total;
       const atOne = item.dimensionScores[index];
-      return `<line x1="${left}" x2="${left + width}" y1="${py(atZero)}" y2="${py(atOne)}" stroke="${colors[candidateIndex]}" stroke-width="2.4" stroke-dasharray="${dash[candidateIndex]}">
+      return `<line data-series="${plain(item.id)}" x1="${left}" x2="${left + width}" y1="${py(atZero)}" y2="${py(atOne)}" stroke="${colors[candidateIndex]}" stroke-width="2.4" stroke-dasharray="${dash[candidateIndex]}">
         <title>${plain(item.id)} · ${score(atZero)} 至 ${score(atOne)} 分</title></line>`;
     }).join('');
     return `<svg viewBox="0 0 575 184" role="img" aria-label="权重变化下的综合分曲线，虚线为基准，实线为当前权重" style="width:100%;max-height:245px">

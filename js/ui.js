@@ -33,8 +33,28 @@
   }
 
   function metric(label, value, detail = "") {
-    return `<div class="metric"><span class="metric-label">${escape(label)}</span><strong>${escape(value)}</strong>${detail ? `<small>${escape(detail)}</small>` : ""}</div>`;
+    const parts = String(value).match(/^([+-]?[\d,]+(?:\.\d+)?%?)( .+)?$/);
+    const display = parts
+      ? `<span class="metric-value">${escape(parts[1])}</span>${parts[2] ? `<span class="metric-unit">${escape(parts[2])}</span>` : ""}`
+      : escape(value);
+    return `<div class="metric"><span class="metric-label">${escape(label)}</span><strong>${display}</strong>${detail ? `<small>${escape(detail)}</small>` : ""}</div>`;
   }
+
+  // Existing renderers refresh their outputs on input, preset changes and resets.
+  // Keep the accessible native slider and paint its track from the same value.
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll('input[type="range"]').forEach(slider => {
+      const output = document.querySelector(`output[for="${slider.id}"]`);
+      const sync = () => {
+        const fraction = (slider.valueAsNumber - Number(slider.min)) / (Number(slider.max) - Number(slider.min));
+        slider.style.setProperty("--position", (fraction * 100) + "%");
+        if (output) slider.setAttribute("aria-valuetext", output.textContent);
+      };
+      sync();
+      slider.addEventListener("input", sync);
+      if (output) new MutationObserver(sync).observe(output, { childList: true });
+    });
+  }, { once: true });
 
   window.DashboardUI = { formatNumber, percent, escape, downloadCsv, metric };
 })();
