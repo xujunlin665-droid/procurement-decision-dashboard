@@ -347,7 +347,7 @@
         ])}
         <p class="formula group-space">${html(data.sourceLimitation)}</p>
       </article>
-      <article class="panel"><div class="panel-head"><div><h2>决策与验证清单</h2><p>实施前所需核验</p></div></div>
+      <article class="panel"><div class="panel-head"><div><h2>内置案例的决策清单</h2><p>以下是示例方案实施前可核对的资料</p></div></div>
         ${table(["优化方向", "实施前验证"], [["批量议价", "同规格报价、既有折扣、交期"], ["电池架标准化", "承载、抗震、安装空间"],
           ["连接线优化", "载流、温升、绝缘"], ["附件独立询价", "质保、责任界面、总交付成本"], ["TCO（待补数据）", "维护、更换、运行、处置及折现"]])}
       </article>

@@ -29,9 +29,10 @@
       <div id="backup-review" class="stack" aria-live="polite"></div>
       <p class="formula">功率余量率 =（选定功率 ÷ 计算书需求功率）− 1。情景可用功率 = 规格书同工况表值 ×（1 − 假设降幅）。假设滑杆用于敏感性演示，现场性能以验证为准。</p>
       <details><summary>计算和证据来源</summary><p class="formula">${html(technical.references)}</p></details>
-    </article>
-    <article class="panel">
-      <div class="panel-head"><div><h2>技术证据核验表</h2><p>单列设计要求、文档证据和待验证事项</p></div></div>
+    </article>`;
+
+    get("case-checks").innerHTML = `<article class="panel">
+      <h3>技术证据核验表</h3>
       <div class="scroll" tabindex="0" role="region" aria-label="技术证据核验表"><table>
         <thead><tr><th scope="col">判断项</th><th scope="col">要求或发现</th><th scope="col">证据状态</th><th scope="col">核验依据</th></tr></thead>
         <tbody>${technical.checks.map(([label, requirement, state, source]) => `<tr><th scope="row">${html(label)}</th><td>${html(requirement)}</td><td><span class="chip ${state.includes("待") ? "amber" : ""}">${html(state)}</span></td><td>${html(source)}</td></tr>`).join("")}</tbody>

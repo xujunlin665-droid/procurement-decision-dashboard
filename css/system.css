@@ -5,7 +5,8 @@
   --blue-dark: #2142d5;
   --neutral: #565d65;
   --rule: #d8dadd;
-  --sans: "Helvetica Neue", Arial, "PingFang SC", "Source Han Sans SC", "Microsoft YaHei UI", sans-serif;
+  --sans: "Segoe UI Variable Text", "Segoe UI", "Avenir Next", "Helvetica Neue", Arial, "PingFang SC", "Source Han Sans SC", "Microsoft YaHei UI", sans-serif;
+  --display: "Avenir Next", "Segoe UI Variable Display", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
   --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
   --timing: cubic-bezier(.2,.65,.3,1);
 }
