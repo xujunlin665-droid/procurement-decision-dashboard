@@ -54,13 +54,98 @@
       (target || document.getElementById("content")).focus({ preventScroll: true });
     }
   }
-  [...links, document.querySelector(".brand"), document.querySelector('a[href="#benchmark"]')].forEach(link => link.addEventListener("click", event => {
+  [...links, document.querySelector('a[href="#benchmark"]')].forEach(link => link.addEventListener("click", event => {
     if (link.hash === location.hash && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
       event.preventDefault();
       navigate(true);
     }
   }));
-  window.addEventListener("hashchange", () => navigate(true));
+  // Index real module anchors, including the three existing detail shortcuts.
+  const finder = document.getElementById("finder");
+  const query = document.getElementById("module-query");
+  const matches = document.getElementById("matches");
+  const terms = {
+    base: "项目 明细 附件 维保 TCO 帕累托 报价",
+    units: "配置 kW 单价 电池",
+    technical: "证据 功率 备电 参数",
+    lead: "价格 风险 调价 合同 阈值",
+    sim: "折扣 情景 节约",
+    supplier: "供应商 评分 权重 雷达 判断矩阵",
+    rough: "供应商 约简 决策规则",
+    sources: "口径 数据来源 说明"
+  };
+  const modules = links.map(link => [link.dataset.nav, link.textContent.trim(), terms[link.dataset.nav]]);
+  modules.push(["benchmark", "成本差异瀑布", "报价对比 基准"],
+    ["should", "Should Cost 与目标成本", "降本 正推 反推"],
+    ["ve", "VA/VE 需求与技术关系矩阵", "重要度 价值工程 QFD"]);
+
+  function filter() {
+    const words = query.value.toLowerCase().trim().split(/\s+/);
+    matches.replaceChildren();
+    for (const [id, label, extra] of modules) {
+      const text = (label + " " + extra).toLowerCase();
+      if (!words.every(word => text.includes(word))) continue;
+      const a = document.createElement("a");
+      a.href = "#" + id;
+      a.textContent = label;
+      if (a.hash === (location.hash || "#base")) a.setAttribute("aria-current", "page");
+      matches.append(a);
+    }
+    document.getElementById("find-empty").hidden = !!matches.childElementCount;
+  }
+  function openSearch() {
+    if (small.matches && !sidebar.inert) setSidebar(false, true);
+    query.value = "";
+    filter();
+    finder.showModal();
+    query.focus();
+  }
+  document.querySelector(".find").addEventListener("click", openSearch);
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) document.querySelector(".find kbd").textContent = "⌘ K";
+  document.addEventListener("keydown", event => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      if (finder.open) finder.close();
+      else openSearch();
+    }
+  });
+  query.addEventListener("input", filter);
+  finder.addEventListener("keydown", event => {
+    if (event.isComposing) return;
+    const current = document.activeElement;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      finder.close();
+    } else if (event.key === "Enter" && current === query) {
+      event.preventDefault();
+      matches.firstElementChild?.click();
+    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const down = event.key === "ArrowDown";
+      const next = current.parentNode === matches
+        ? down ? current.nextElementSibling : current.previousElementSibling
+        : down ? matches.firstElementChild : matches.lastElementChild;
+      (next || query).focus();
+    }
+  });
+  matches.addEventListener("click", event => {
+    const link = event.target.closest("a");
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    finder.close();
+    if (link.hash === location.hash) {
+      event.preventDefault();
+      navigate(true);
+    }
+  });
+  finder.addEventListener("click", event => {
+    if (event.target !== finder) return;
+    const box = finder.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) finder.close();
+  });
+  window.addEventListener("hashchange", () => {
+    if (finder.open) finder.close();
+    navigate(true);
+  });
   window.addEventListener("load", () => {
     const fragment = location.hash.slice(1);
     if (fragment && fragment !== "content" && !aliases[fragment]) {

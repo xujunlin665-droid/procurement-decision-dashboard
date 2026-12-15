@@ -5,10 +5,12 @@
   const jobs = new Set();
   const duration = 220;
   let pending;
+  let frameStart;
 
   // A single frame loop for all visible changes, including simultaneous KPI updates.
   function tick(now) {
     pending = null;
+    frameStart = null;
     for (const job of jobs) {
       const t = Math.max(0, (now - job.start) / duration);
       if (t >= 1 || !job.node.isConnected) {
@@ -22,7 +24,9 @@
   }
 
   function tween(node, draw, finish) {
-    jobs.add({ node, draw, finish, start: performance.now() });
+    // Markers, guides and numbers scheduled for the same frame share a clock.
+    frameStart ??= performance.now();
+    jobs.add({ node, draw, finish, start: frameStart });
     draw(0);
     if (pending == null) pending = requestAnimationFrame(tick);
   }

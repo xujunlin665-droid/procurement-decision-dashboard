@@ -9,7 +9,7 @@
   const yuan = (value, digits = 0) => Number.isFinite(value) ? number(value, digits) + " 元" : "—";
   const wan = value => Number.isFinite(value) ? number(value / 10000, 2) + " 万元" : "—";
   const signed = (value, formatter) => (value > 0 ? "+" : "") + formatter(value);
-  const chartColors = ["#3863e8", "#18a68e", "#f2a64d", "#8c73d9", "#63b7db", "#8e9bb0"];
+  const chartColors = ["var(--accent)", "#18a68e", "#f2a64d", "#8c73d9", "#63b7db", "#8e9bb0"];
 
   function table(headers, rows, numeric = [], foot = null) {
     return `<div class="scroll" tabindex="0" role="region" aria-label="${html(headers[0])}数据表"><table><thead><tr>${headers.map((label, i) => `<th scope="col" class="${numeric.includes(i) ? "number" : ""}">${html(label)}</th>`).join("")}</tr></thead>

@@ -1,8 +1,8 @@
-# 采购成本与供应商决策 Dashboard
+# AIDC Procurement Intelligence · 采购成本与供应商决策
 
 面向数据中心 UPS 与蓄电池采购的交互式分析工作台，串联报价对账、合同价格风险、技术核验和供应商评价。
 
-**[在线演示 · GitHub Pages](https://xujunlin665-droid.github.io/procurement-decision-dashboard/)**  
+**[当前正式版 · GitHub Pages](https://xujunlin665-droid.github.io/procurement-decision-dashboard/)**  
 **数据口径**　公开版使用独立构造的模拟数据。  
 **技术栈**　HTML、CSS、原生 JavaScript，使用 SVG 和 CSS 绘图，静态部署。
 
@@ -71,9 +71,15 @@ $w_d$ 为维度权重，$v_{dk}$ 为维度内指标权重，$s_{idk}$ 为标准�
 
 以价格、质量、交付、服务的离散档位作为条件属性，以合作类别作为决策属性。条件值相同的对象组成等价类。对某个类别，下近似包含完全属于该类的等价类，上近似包含与该类相交的等价类，两者之差为边界域。模型枚举保留完整属性集决策正域的极小属性子集，输出约简和核属性（所有约简的交集），并生成含支持数、置信度的 IF–THEN 规则。规则反映当前样本内的关系。方法参考 [Saaty 的 AHP 论文](https://doi.org/10.1504/IJSSCI.2008.017590)与 [Pawlak 的粗糙集论文](https://doi.org/10.1007/BF01001956)。
 
-## Dashboard 截图
+## 首页与工作台预览
 
-下列截图来自公开版实际页面，均使用内置模拟数据。
+![AIDC 项目首页及模拟案例指标](docs/screenshots/landing-preview.webp)
+
+![采购成本总览与分项联动](docs/screenshots/dashboard-preview.webp)
+
+### 旧版界面存档
+
+下列旧版截图保留了相同模拟案例的业务流程。
 
 ![Dashboard 总览，含采购基准、成本构成与帕累托图](docs/screenshots/overview.jpg)
 
@@ -107,17 +113,21 @@ CSV 在当前浏览器会话内解析和计算，刷新后恢复示例。报价�
 
 ## 技术实现与本地运行
 
-模型与页面交互分层，数据在浏览器端用 JavaScript 校验和计算。成本构成与权重等使用 CSS 绘制，帕累托、瀑布、铅价曲线和雷达图使用 SVG。静态站点由 GitHub Pages 从仓库根目录发布。
+模型与页面交互分层，数据在浏览器端用 JavaScript 校验和计算。指标权重使用 CSS 绘制，成本构成、帕累托、瀑布、铅价曲线和雷达图使用 SVG。静态站点由 GitHub Pages 从仓库根目录发布。
 
 | 路径 | 职责 |
 | --- | --- |
-| [`index.html`](index.html)、[`css/`](css/) | 页面结构和样式 |
+| [`index.html`](index.html)、[`js/home.js`](js/home.js) | 品牌首页、案例指标和四组模型预览 |
+| [`dashboard.html`](dashboard.html)、[`css/`](css/) | 分析工作台、共享样式与响应式布局 |
+| [`js/navigation.js`](js/navigation.js)、[`js/motion.js`](js/motion.js) | 模块搜索、导航和减少动态效果支持 |
 | [`js/case-data.js`](js/case-data.js)、[`js/csv.js`](js/csv.js) | 合成案例输入、CSV 解析与导出 |
 | [`js/cost.js`](js/cost.js)、[`js/supplier.js`](js/supplier.js)、[`js/rough.js`](js/rough.js) | 成本与技术测算、AHP、粗糙集算法 |
 | [`js/`](js/) 中的 `*-view.js` | 交互控件与图表渲染 |
 | [`docs/screenshots/`](docs/screenshots/) | 浏览器截图 |
 
-直接打开 [在线演示](https://xujunlin665-droid.github.io/procurement-decision-dashboard/)，或下载仓库 ZIP 并完整解压，再用现代浏览器打开根目录的 `index.html`。本地运行无需安装依赖。首次体验可依次查看 **成本总览 → 加载模拟对比 → 铅价敏感性 → 准入与 AHP**。
+下载本分支 ZIP 并完整解压。打开 `index.html` 浏览首页，或直接打开 `dashboard.html` 进入工作台。无需安装依赖。旧版 `#lead` 等书签会自动转到对应模块。使用 Ctrl K 或 ⌘ K 搜索模块，按 Esc 关闭搜索。首次体验可依次查看 **成本总览 → 加载模拟对比 → 铅价敏感性 → 准入与 AHP**。
+
+首页机房图由 ImageGen 生成，仅作场景示意。图表和指标均取自内置模拟案例及现有模型。
 
 ## 项目成果与局限性
 
